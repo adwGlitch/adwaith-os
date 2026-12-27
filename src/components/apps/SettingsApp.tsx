@@ -390,7 +390,7 @@ export function SettingsApp({ tab }: { tab?: string }) {
                 key={c.id}
                 type="button"
                 onClick={() => setActive(c.id)}
-                className="shrink-0 whitespace-nowrap rounded px-2.5 py-1.5 text-left text-[13px] transition-colors"
+                className="min-h-[40px] shrink-0 whitespace-nowrap rounded px-3 py-1.5 text-left text-[13px] transition-colors md:min-h-0"
                 style={{
                   background: isSel ? "rgba(74, 222, 128, 0.14)" : "transparent",
                   color: isSel ? "var(--os-accent, #4ade80)" : "#cbd5e1",
@@ -974,7 +974,7 @@ export function SettingsApp({ tab }: { tab?: string }) {
             <>
               <section style={cardStyle} className="flex flex-col gap-3">
                 <h2 className="m-0 text-[14px] font-semibold" style={{ color: "#f8fafc" }}>Browser Storage Overview</h2>
-                <dl className="m-0 grid grid-cols-[160px_1fr] gap-y-1.5 text-[13px]">
+                <dl className="m-0 grid grid-cols-1 gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[160px_1fr]">
                   <dt style={{ color: "#94a3b8" }}>IndexedDB</dt>
                   <dd className="m-0">{storage?.supported ? "Available" : "Unavailable"}</dd>
                   <dt style={{ color: "#94a3b8" }}>Estimated usage</dt>
@@ -1161,7 +1161,7 @@ export function SettingsApp({ tab }: { tab?: string }) {
                   </div>
                 </div>
               </div>
-              <dl className="m-0 grid grid-cols-[130px_1fr] gap-y-1 text-[13px]">
+              <dl className="m-0 grid grid-cols-1 gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[130px_1fr]">
                 <dt style={{ color: "#94a3b8" }}>OS Name</dt>
                 <dd className="m-0">{osName}</dd>
                 <dt style={{ color: "#94a3b8" }}>Owner</dt>

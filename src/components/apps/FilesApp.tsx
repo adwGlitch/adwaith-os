@@ -270,8 +270,8 @@ export function FilesApp() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search files…"
           aria-label="Search virtual filesystem"
-          className="ml-auto rounded px-2 py-1 text-[12px]"
-          style={{ background: "#141b25", color: "#eef2f8", border: "1px solid #2c384b", width: 160 }}
+          className="w-full rounded px-2 py-1 text-[12px] sm:ml-auto sm:w-[160px]"
+          style={{ background: "#141b25", color: "#eef2f8", border: "1px solid #2c384b" }}
         />
       </div>
 
@@ -340,7 +340,8 @@ export function FilesApp() {
               ))}
             </div>
           ) : (
-            <table className="w-full border-collapse text-left text-[12.5px]">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-[12.5px]">
               <thead>
                 <tr style={{ color: "#94a3b8", borderBottom: "1px solid #243041" }}>
                   <th className="py-1.5 font-medium">Name</th>
@@ -372,6 +373,7 @@ export function FilesApp() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
 
           {selectedNode && (

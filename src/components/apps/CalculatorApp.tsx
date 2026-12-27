@@ -111,9 +111,9 @@ export function CalculatorApp() {
       </div>
 
       {sci && (
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-5 gap-1 sm:grid-cols-7">
           {SCI_KEYS.map((k) => (
-            <button key={k} type="button" className="btn btn-sm text-[11px]" onClick={() => press(k)}>
+            <button key={k} type="button" className="btn btn-sm min-h-[38px] text-[11px]" onClick={() => press(k)}>
               {k}
             </button>
           ))}

@@ -43,7 +43,7 @@ export function TaskManagerApp() {
         </div>
       </div>
 
-      <div className="scroll-retro min-h-0 flex-1 overflow-y-auto rounded" style={{ background: "#0a0e14", border: "1px solid #1f2836" }}>
+      <div className="scroll-retro min-h-0 flex-1 overflow-auto rounded" style={{ background: "#0a0e14", border: "1px solid #1f2836" }}>
         {wins.length === 0 ? (
           <p className="p-3 text-[13px]" style={{ color: "#94a3b8" }}>No running windows.</p>
         ) : (

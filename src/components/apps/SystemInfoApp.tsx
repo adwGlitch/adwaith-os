@@ -79,7 +79,7 @@ export function SystemInfoApp() {
         <h2 id="si-os" className="groupbox-label !m-0 !text-[13px]">
           Operating system &amp; owner
         </h2>
-        <dl className="m-0 grid grid-cols-[130px_1fr] gap-x-3 gap-y-1 text-[14px]">
+        <dl className="m-0 grid grid-cols-1 gap-x-3 gap-y-1 text-[14px] sm:grid-cols-[130px_1fr]">
           <Row k="OS Name" v={`${osName} (Retro Desktop Shell)`} />
           <Row k="Version" v={`v${osVersion}`} />
           <Row k="Owner" v={profile.name} />
@@ -94,7 +94,7 @@ export function SystemInfoApp() {
         <h2 id="si-tech" className="groupbox-label !m-0 !text-[13px]">
           Technologies &amp; build telemetry
         </h2>
-        <dl className="m-0 grid grid-cols-[130px_1fr] gap-x-3 gap-y-1 text-[14px]">
+        <dl className="m-0 grid grid-cols-1 gap-x-3 gap-y-1 text-[14px] sm:grid-cols-[130px_1fr]">
           <Row k="Portfolio Stack" v="Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Web Audio API" />
           <Row k="Quality Suite" v="Vitest · Playwright · axe-core · ESLint" />
           <Row

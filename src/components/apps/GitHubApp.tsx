@@ -174,8 +174,7 @@ export function GitHubApp() {
             <input
               id={`${uid}-q`}
               type="search"
-              className="field"
-              style={{ width: 200 }}
+              className="field w-full sm:w-[200px]"
               placeholder="Filter repositories…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -185,8 +184,7 @@ export function GitHubApp() {
             </label>
             <select
               id={`${uid}-l`}
-              className="field"
-              style={{ width: 150 }}
+              className="field w-full sm:w-[150px]"
               value={lang}
               onChange={(e) => setLang(e.target.value)}
             >

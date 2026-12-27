@@ -8,6 +8,7 @@ import { PREF_KEYS, usePref } from "@/lib/prefs";
 import { useSettings } from "@/lib/settings/store";
 import { playSound } from "@/lib/sound";
 import type { DesktopNotification } from "./NotificationToast";
+import { MobileAppSwitcher } from "./MobileAppSwitcher";
 
 function ClockAndDate() {
   const [text, setText] = useState<{ time: string; date: string; full: string }>({
@@ -65,6 +66,7 @@ export function Taskbar({
   const [wallpaper, setWallpaper] = usePref(PREF_KEYS.wallpaper, "silicon");
   const [settings] = useSettings();
   const [panel, setPanel] = useState<"notif" | "quick" | null>(null);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
 
   useEffect(() => {
     if (!panel) return;
@@ -78,30 +80,33 @@ export function Taskbar({
   const wins = Object.values(state.windows).sort((a, b) => a.openedAt - b.openedAt);
 
   return (
+    <>
     <div className="taskbar" role="toolbar" aria-label="Taskbar">
       <button
         type="button"
         id="start-button"
-        className="btn start-btn"
+        className="btn start-btn m-dock-btn"
+        aria-label="Start"
         aria-haspopup="menu"
         aria-expanded={startOpen}
         onClick={() => {
           setPanel(null);
+          setSwitcherOpen(false);
           onToggleStart();
         }}
         data-pressed={startOpen}
       >
         <PixelIcon name="chip" size={20} />
-        <span>Start</span>
+        <span className="m-dock-label">Start</span>
       </button>
 
-      <span className="task-sep" aria-hidden="true" />
+      <span className="task-sep hidden md:block" aria-hidden="true" />
 
-      <div className="flex items-center gap-1" role="group" aria-label="Quick launch">
+      <div className="flex flex-1 items-center justify-around gap-1 md:flex-none md:justify-start" role="group" aria-label="Quick launch">
         {onOpenRun && settings.showTaskbarSearch && (
           <button
             type="button"
-            className="tray-btn hidden sm:grid"
+            className="tray-btn hidden md:grid"
             aria-label="Search & Run (Ctrl+K)"
             title="Search & Run (Ctrl+K)"
             onClick={onOpenRun}
@@ -111,36 +116,77 @@ export function Taskbar({
         )}
         <button
           type="button"
-          className="tray-btn"
+          className="tray-btn m-dock-btn"
           aria-label="Show desktop"
           title="Show desktop / App Launcher (Alt+M)"
-          onClick={minimizeAll}
+          onClick={() => {
+            setSwitcherOpen(false);
+            setPanel(null);
+            minimizeAll();
+          }}
         >
           <PixelIcon name="computer" size={20} />
+          <span className="m-dock-tiny md:hidden">Home</span>
         </button>
         <button
           type="button"
-          className="tray-btn hidden sm:grid"
+          className="tray-btn m-dock-btn"
           aria-label="Open PROJECTS.exe"
           title="PROJECTS.exe (Alt+E)"
-          onClick={() => open("projects")}
+          onClick={() => {
+            setSwitcherOpen(false);
+            open("projects");
+          }}
         >
           <PixelIcon name="folder" size={20} />
+          <span className="m-dock-tiny md:hidden">Projects</span>
         </button>
         <button
           type="button"
-          className="tray-btn hidden sm:grid"
+          className="tray-btn m-dock-btn md:hidden"
+          aria-label="Open GAMES.exe"
+          title="GAMES.exe"
+          onClick={() => {
+            setSwitcherOpen(false);
+            open("games");
+          }}
+        >
+          <PixelIcon name="game" size={20} />
+          <span className="m-dock-tiny">Games</span>
+        </button>
+        <button
+          type="button"
+          className="tray-btn hidden md:grid"
           aria-label="Open TERMINAL.exe"
           title="TERMINAL.exe"
           onClick={() => open("terminal")}
         >
           <PixelIcon name="terminal" size={20} />
         </button>
+        <button
+          type="button"
+          className="tray-btn m-dock-btn relative md:hidden"
+          aria-label={`Open apps switcher (${wins.length})`}
+          aria-expanded={switcherOpen}
+          title="Open apps"
+          onClick={() => {
+            setPanel(null);
+            setSwitcherOpen((v) => !v);
+          }}
+        >
+          <PixelIcon name="layers" size={20} />
+          {wins.length > 0 && (
+            <span className="m-dock-badge" aria-hidden="true">
+              {wins.length > 9 ? "9+" : wins.length}
+            </span>
+          )}
+          <span className="m-dock-tiny">Apps</span>
+        </button>
       </div>
 
-      <span className="task-sep" aria-hidden="true" />
+      <span className="task-sep hidden md:block" aria-hidden="true" />
 
-      <div className="scroll-retro flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="group" aria-label="Open windows">
+      <div className="scroll-retro hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex" role="group" aria-label="Open windows">
         {wins.map((w) => (
           <button
             key={w.id}
@@ -160,7 +206,7 @@ export function Taskbar({
       <div className="tray relative" role="group" aria-label="System tray">
         <button
           type="button"
-          className="tray-btn hidden sm:grid"
+          className="tray-btn hidden md:grid"
           aria-label="Quick settings"
           aria-expanded={panel === "quick"}
           title="Quick settings"
@@ -170,7 +216,7 @@ export function Taskbar({
         </button>
         <button
           type="button"
-          className="tray-btn relative hidden sm:grid"
+          className="tray-btn relative hidden md:grid"
           aria-label="Notification center"
           aria-expanded={panel === "notif"}
           title="Notification center"
@@ -194,7 +240,7 @@ export function Taskbar({
         </button>
         <button
           type="button"
-          className="tray-btn"
+          className="tray-btn m-dock-btn"
           aria-pressed={sound === "1"}
           aria-label={sound === "1" ? "Sound on — click to mute" : "Sound off — click to enable UI sounds"}
           title={sound === "1" ? "Sound on" : "Sound off"}
@@ -205,9 +251,10 @@ export function Taskbar({
           }}
         >
           <PixelIcon name={sound === "1" ? "speaker" : "speakerOff"} size={18} />
+          <span className="m-dock-tiny md:hidden">{sound === "1" ? "On" : "Mute"}</span>
         </button>
         {settings.showTaskbarClock && (
-          <span className="hidden sm:inline">
+          <span className="hidden md:inline">
             <ClockAndDate />
           </span>
         )}
@@ -217,7 +264,7 @@ export function Taskbar({
             role="dialog"
             aria-label="Notification center panel"
             className="ctx-menu"
-            style={{ right: 0, bottom: "calc(var(--tb-h) + 4px)", left: "auto", top: "auto", width: 290, padding: 8 }}
+            style={{ right: 0, bottom: "calc(var(--tb-h) + 4px)", left: "auto", top: "auto", width: "min(290px, calc(100vw - 16px))", padding: 8 }}
           >
             <div className="mb-2 flex items-center justify-between">
               <strong className="font-[family-name:var(--font-pixel)] text-[14px]">Notifications</strong>
@@ -258,7 +305,7 @@ export function Taskbar({
             role="dialog"
             aria-label="Quick settings panel"
             className="ctx-menu"
-            style={{ right: 0, bottom: "calc(var(--tb-h) + 4px)", left: "auto", top: "auto", width: 250, padding: 8 }}
+            style={{ right: 0, bottom: "calc(var(--tb-h) + 4px)", left: "auto", top: "auto", width: "min(250px, calc(100vw - 16px))", padding: 8 }}
           >
             <strong className="mb-2 block font-[family-name:var(--font-pixel)] text-[14px]">Quick Settings</strong>
             <div className="flex flex-col gap-1.5">
@@ -337,5 +384,7 @@ export function Taskbar({
         )}
       </div>
     </div>
+    {switcherOpen && <MobileAppSwitcher onClose={() => setSwitcherOpen(false)} />}
+    </>
   );
 }
