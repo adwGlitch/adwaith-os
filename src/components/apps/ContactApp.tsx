@@ -58,12 +58,7 @@ export function ContactApp() {
     {
       icon: "about",
       label: "LinkedIn",
-      node: (
-        <span className="flex flex-wrap items-center gap-2">
-          <ExtLink href={profile.linkedin}>linkedin.com</ExtLink>
-          <span className="text-[12px] text-[var(--c-ink-2)]">(general LinkedIn link until profile slug is set)</span>
-        </span>
-      ),
+      node: <ExtLink href={profile.linkedin}>linkedin.com/in/adwaith-krishna-s</ExtLink>,
     },
     {
       icon: "mail",
