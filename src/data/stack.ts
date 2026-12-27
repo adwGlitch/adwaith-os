@@ -1,75 +1,58 @@
 /**
- * STACK.exe — how the technologies relate and which projects use each one.
- * Every leaf lists the project slugs that really use it (see data/projects.ts).
+ * STACK.exe — interactive map showing how technologies relate across Adwaith's projects.
+ * Every leaf links only to slugs defined in src/data/projects.ts.
  */
 export interface StackLeaf {
   name: string;
   projects: string[];
 }
+
 export interface StackBranch {
   name: string;
-  /** css colour token key used by the graph */
-  tone: "python" | "java" | "web" | "data" | "ai" | "infra";
+  tone: "embedded" | "ai" | "web" | "ece";
   leaves: StackLeaf[];
 }
 
 export const stackTree: StackBranch[] = [
   {
-    name: "Python",
-    tone: "python",
+    name: "Embedded & IoT",
+    tone: "embedded",
     leaves: [
-      { name: "FastAPI", projects: ["verascope", "job-application-tracker"] },
-      { name: "Django", projects: ["rainfoghaze"] },
-      { name: "Streamlit", projects: ["scoutlens", "study-buddy", "fake-news-predictor", "interview-coach", "ai-analytics", "job-application-tracker"] },
-      { name: "LangChain", projects: ["study-buddy", "interview-coach", "ai-analytics"] },
-      { name: "Pydantic", projects: ["scoutlens", "verascope", "job-application-tracker"] },
-      { name: "OpenCV", projects: ["rainfoghaze"] },
-      { name: "scikit-learn", projects: ["fake-news-predictor"] },
-      { name: "pandas", projects: ["ai-analytics"] },
+      { name: "ESP32", projects: ["cattle-health", "farmguard-ai", "agriguard", "galea-x"] },
+      { name: "C / C++ / C99", projects: ["cattle-health", "vegapilot", "agriguard", "galea-x"] },
+      { name: "Sensors & IMU", projects: ["cattle-health", "agriguard", "galea-x", "anchor"] },
+      { name: "Firebase IoT / Wokwi", projects: ["cattle-health", "farmguard-ai"] },
     ],
   },
   {
-    name: "TS / JS (AI-assisted)",
-    tone: "web",
-    leaves: [
-      { name: "React", projects: ["verascope", "scarflow"] },
-      { name: "Next.js", projects: ["scarflow"] },
-      { name: "Tailwind CSS", projects: ["verascope", "scarflow"] },
-      { name: "Playwright", projects: ["scarflow"] },
-    ],
-  },
-  {
-    name: "Java",
-    tone: "java",
-    leaves: [{ name: "JDBC + HttpServer", projects: ["student-management-system"] }],
-  },
-  {
-    name: "Data",
-    tone: "data",
-    leaves: [
-      { name: "PostgreSQL", projects: ["verascope", "scarflow"] },
-      { name: "MySQL", projects: ["job-application-tracker", "student-management-system"] },
-      { name: "SQLite", projects: ["scoutlens"] },
-      { name: "ChromaDB", projects: ["verascope", "study-buddy"] },
-    ],
-  },
-  {
-    name: "AI runtime",
+    name: "AI & Vision",
     tone: "ai",
     leaves: [
-      { name: "Ollama", projects: ["verascope", "study-buddy", "interview-coach", "ai-analytics", "rainfoghaze", "scoutlens"] },
-      { name: "LLaVA", projects: ["rainfoghaze"] },
-      { name: "SerpApi", projects: ["scoutlens"] },
-      { name: "YOLOv8 · MediaPipe", projects: ["smartride"] },
+      { name: "Python", projects: ["dermaai", "fmcw-radar-lab", "bioelectric-research", "formfit-ai", "silent-lip-reader", "jarvis-ai-assistant"] },
+      { name: "PyTorch", projects: ["dermaai"] },
+      { name: "OpenCV / Pose / MediaPipe", projects: ["formfit-ai", "silent-lip-reader", "rise-of-the-repborn"] },
+      { name: "Pretrained / AI APIs", projects: ["silent-lip-reader", "flowroute", "jarvis-ai-assistant"] },
+      { name: "scikit-learn", projects: ["phishing-email-detector"] },
     ],
   },
   {
-    name: "Infra",
-    tone: "infra",
+    name: "Software & Web",
+    tone: "web",
     leaves: [
-      { name: "Docker", projects: ["verascope"] },
-      { name: "Supabase", projects: ["scarflow"] },
-      { name: "Inngest", projects: ["scarflow"] },
+      { name: "Next.js", projects: ["flowroute", "dermaai", "remindsync"] },
+      { name: "React", projects: ["flowroute", "dermaai", "electraquest", "smartspend", "vlsi-watertank"] },
+      { name: "TypeScript", projects: ["flowroute", "dermaai", "remindsync", "vlsi-watertank"] },
+      { name: "JavaScript / Vue", projects: ["electraquest", "farmguard-ai", "educircuit", "evathone"] },
+      { name: "FastAPI / Streamlit", projects: ["dermaai", "fmcw-radar-lab", "bioelectric-research", "silent-lip-reader"] },
+    ],
+  },
+  {
+    name: "ECE & Engineering",
+    tone: "ece",
+    leaves: [
+      { name: "Signal Processing & Modeling", projects: ["fmcw-radar-lab", "bioelectric-research", "anchor"] },
+      { name: "Control & Digital Logic", projects: ["vlsi-watertank", "vegapilot", "galea-x"] },
+      { name: "Circuit Integration", projects: ["cattle-health", "agriguard"] },
     ],
   },
 ];

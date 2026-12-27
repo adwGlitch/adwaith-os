@@ -2,22 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { stackTree, type StackBranch } from "@/data/stack";
-import { otherProjects, projectBySlug } from "@/data/projects";
+import { projectBySlug } from "@/data/projects";
 import { useWm } from "@/components/os/WindowManager";
-import { ExtLink } from "@/components/ui";
-import { githubUrl } from "@/lib/links";
 import { Pane } from "./common";
 
 const TONE: Record<StackBranch["tone"], string> = {
-  python: "#2b6cb0",
-  web: "#0f766e",
-  java: "#b04a06",
-  data: "#6d3fd1",
-  ai: "#a16207",
-  infra: "#475569",
+  embedded: "#1e5c45",
+  ai: "#1d467e",
+  web: "#544296",
+  ece: "#8a4d00",
 };
 
-const nameOf = (slug: string) => projectBySlug(slug)?.name ?? otherProjects.find((o) => o.slug === slug)?.name ?? slug;
+const nameOf = (slug: string) => projectBySlug(slug)?.name ?? slug;
 
 interface LeftNode {
   key: string;
@@ -33,10 +29,10 @@ interface Sel {
 }
 
 const W = 880;
-const LEFT_X = 70;
-const LEFT_W = 190;
-const RIGHT_X = 620;
-const RIGHT_W = 230;
+const LEFT_X = 155;
+const LEFT_W = 195;
+const RIGHT_X = 610;
+const RIGHT_W = 240;
 const ROW = 24;
 
 export function StackApp() {
@@ -57,7 +53,6 @@ export function StackApp() {
 
   const effective = view === "auto" ? (width >= 820 ? "map" : "tree") : view;
 
-  // ---- layout for the map ----
   const { left, right, edges, branchLabels, height } = useMemo(() => {
     const left: LeftNode[] = [];
     const branchLabels: Array<{ name: string; tone: StackBranch["tone"]; y: number }> = [];
@@ -73,7 +68,9 @@ export function StackApp() {
     }
     const counts = new Map<string, number>();
     for (const n of left) for (const p of n.projects) counts.set(p, (counts.get(p) ?? 0) + 1);
-    const slugs = [...counts.keys()].sort((a, b) => (counts.get(b)! - counts.get(a)!) || nameOf(a).localeCompare(nameOf(b)));
+    const slugs = [...counts.keys()].sort(
+      (a, b) => counts.get(b)! - counts.get(a)! || nameOf(a).localeCompare(nameOf(b)),
+    );
     const height = Math.max(y + 8, slugs.length * 30 + 40);
     const step = slugs.length > 1 ? (height - 50) / (slugs.length - 1) : 0;
     const right = slugs.map((slug, i) => ({ slug, name: nameOf(slug), y: 24 + i * step }));
@@ -90,8 +87,7 @@ export function StackApp() {
     return e.slug === active.key ? "on" : "off";
   };
   const techLit = (n: LeftNode) =>
-    !active ||
-    (active.kind === "tech" ? active.key === n.key : n.projects.includes(active.key));
+    !active || (active.kind === "tech" ? active.key === n.key : n.projects.includes(active.key));
   const projLit = (slug: string) =>
     !active ||
     (active.kind === "project"
@@ -116,8 +112,8 @@ export function StackApp() {
         <div className="min-w-0 flex-1">
           <h1 className="!mb-0 !text-[22px]">STACK.exe</h1>
           <p className="!m-0 text-[13.5px] text-[var(--c-ink-2)]">
-            How the technologies relate and which of my projects use each one. Every link is drawn from project data. The
-            TS / JS branch exists only in projects I built with AI tools — I don&apos;t write that code myself.
+            Interactive dependency graph connecting embedded hardware, AI/ML models, software frameworks, and engineering
+            builds.
           </p>
         </div>
         <div role="group" aria-label="View" className="flex gap-1">
@@ -141,14 +137,13 @@ export function StackApp() {
               aria-label="Technology-to-project map. Use the Tree view for a plain list."
               style={{ display: "block", margin: "0 auto" }}
             >
-              <text x={LEFT_X} y={10} fontSize="11" fill="#5b6074" style={{ fontFamily: "var(--ff-pixel)", letterSpacing: "0.08em" }}>
+              <text x={LEFT_X} y={10} fontSize="11" fill="#3b4152" style={{ fontFamily: "var(--ff-pixel)", letterSpacing: "0.08em" }}>
                 TECHNOLOGY
               </text>
-              <text x={RIGHT_X} y={10} fontSize="11" fill="#5b6074" style={{ fontFamily: "var(--ff-pixel)", letterSpacing: "0.08em" }}>
+              <text x={RIGHT_X} y={10} fontSize="11" fill="#3b4152" style={{ fontFamily: "var(--ff-pixel)", letterSpacing: "0.08em" }}>
                 PROJECT
               </text>
 
-              {/* connections */}
               <g fill="none">
                 {edges.map((e) => {
                   const st = edgeState(e);
@@ -169,14 +164,12 @@ export function StackApp() {
                 })}
               </g>
 
-              {/* branch labels */}
               {branchLabels.map((b) => (
-                <text key={b.name} x={LEFT_X - 58} y={b.y} fontSize="13" fill={TONE[b.tone]} style={{ fontFamily: "var(--ff-pixel)", fontWeight: 600 }}>
+                <text key={b.name} x={10} y={b.y} fontSize="13" fill={TONE[b.tone]} style={{ fontFamily: "var(--ff-pixel)", fontWeight: 600 }}>
                   {b.name}
                 </text>
               ))}
 
-              {/* technologies */}
               {left.map((n) => {
                 const lit = techLit(n);
                 const isSel = sel?.kind === "tech" && sel.key === n.key;
@@ -203,17 +196,16 @@ export function StackApp() {
                   >
                     <rect x={LEFT_X} y={n.y} width={LEFT_W} height={20} fill={isSel ? TONE[n.tone] : "#fff"} stroke={TONE[n.tone]} strokeWidth={isSel ? 2 : 1} />
                     <rect x={LEFT_X} y={n.y} width={5} height={20} fill={TONE[n.tone]} />
-                    <text x={LEFT_X + 12} y={n.y + 14} fontSize="12" fill={isSel ? "#fff" : "#14161f"} style={{ fontFamily: "var(--ff-mono)" }}>
+                    <text x={LEFT_X + 12} y={n.y + 14} fontSize="11.5" fill={isSel ? "#fff" : "#141720"} style={{ fontFamily: "var(--ff-mono)" }}>
                       {n.name}
                     </text>
-                    <text x={LEFT_X + LEFT_W - 8} y={n.y + 14} fontSize="11" textAnchor="end" fill={isSel ? "#fff" : "#5b6074"} style={{ fontFamily: "var(--ff-mono)" }}>
+                    <text x={LEFT_X + LEFT_W - 8} y={n.y + 14} fontSize="11" textAnchor="end" fill={isSel ? "#fff" : "#3b4152"} style={{ fontFamily: "var(--ff-mono)" }}>
                       {n.projects.length}
                     </text>
                   </g>
                 );
               })}
 
-              {/* projects */}
               {right.map((r) => {
                 const lit = projLit(r.slug);
                 const isSel = sel?.kind === "project" && sel.key === r.slug;
@@ -238,8 +230,8 @@ export function StackApp() {
                     onFocus={() => setHover({ kind: "project", key: r.slug })}
                     onBlur={() => setHover(null)}
                   >
-                    <rect x={RIGHT_X} y={r.y} width={RIGHT_W} height={20} fill={isSel ? "#0a1f7a" : "#fff"} stroke="#0a1f7a" strokeWidth={isSel ? 2 : 1} />
-                    <text x={RIGHT_X + 10} y={r.y + 14} fontSize="12" fill={isSel ? "#fff" : "#14161f"} style={{ fontFamily: "var(--ff-body)" }}>
+                    <rect x={RIGHT_X} y={r.y} width={RIGHT_W} height={20} fill={isSel ? "#0e2554" : "#fff"} stroke="#0e2554" strokeWidth={isSel ? 2 : 1} />
+                    <text x={RIGHT_X + 10} y={r.y + 14} fontSize="12" fill={isSel ? "#fff" : "#141720"} style={{ fontFamily: "var(--ff-body)" }}>
                       {r.name}
                     </text>
                   </g>
@@ -260,10 +252,10 @@ export function StackApp() {
                       <span aria-hidden="true" className="text-[var(--c-ink-2)]">
                         {i === b.leaves.length - 1 ? " └──" : " ├──"}
                       </span>
-                      <span className="min-w-[120px] font-semibold">{l.name}</span>
+                      <span className="min-w-[140px] font-semibold">{l.name}</span>
                       {l.projects.map((s) =>
                         projectBySlug(s) ? (
-                          <button key={s} type="button" className="pill cursor-pointer hover:bg-[#dbe6ff]" data-kind="tag" onClick={() => open(`project:${s}`)}>
+                          <button key={s} type="button" className="pill cursor-pointer hover:bg-[#dce6f7]" data-kind="tag" onClick={() => open(`project:${s}`)}>
                             {nameOf(s)}
                           </button>
                         ) : (
@@ -291,25 +283,17 @@ export function StackApp() {
               <div className="flex flex-wrap gap-2">
                 {detail.slugs.map((s) => {
                   const p = projectBySlug(s);
-                  if (p)
-                    return (
-                      <button key={s} type="button" className="btn btn-sm" onClick={() => open(`project:${s}`)}>
-                        Open {p.name}
-                      </button>
-                    );
-                  const o = otherProjects.find((x) => x.slug === s);
-                  return o ? (
-                    <ExtLink key={s} href={githubUrl(o.repo)!} variant="button" className="btn-sm">
-                      {o.name} on GitHub
-                    </ExtLink>
+                  return p ? (
+                    <button key={s} type="button" className="btn btn-sm" onClick={() => open(`project:${s}`)}>
+                      Open {p.name}
+                    </button>
                   ) : null;
                 })}
               </div>
             </div>
           ) : (
             <p className="!my-0 text-[14px]">
-              Click (or press Enter on) a technology to light up the projects that use it, or click a project to see what it uses. The number on each
-              technology is how many projects use it.
+              Select any technology or project node to highlight where they intersect across ADWAITH.OS.
             </p>
           )}
         </div>

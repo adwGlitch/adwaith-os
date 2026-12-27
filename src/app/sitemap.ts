@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { APPS } from "@/lib/apps-meta";
+import { APPS, HIDDEN_APP_IDS } from "@/lib/apps-meta";
 import { projects } from "@/data/projects";
 import { siteUrl } from "@/lib/site";
 
@@ -7,12 +7,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: siteUrl, lastModified: now, changeFrequency: "monthly", priority: 1 },
-    // the hidden easter-egg app is intentionally not advertised
-    ...APPS.filter((a) => a.id !== "hidden").map((a) => ({
+    ...APPS.filter((a) => !HIDDEN_APP_IDS.has(a.id)).map((a) => ({
       url: `${siteUrl}/${a.path}`,
       lastModified: now,
       changeFrequency: "monthly" as const,
-      priority: a.id === "projects" || a.id === "about" ? 0.9 : 0.6,
+      priority: a.id === "projects" || a.id === "about" || a.id === "welcome" ? 0.9 : 0.6,
     })),
     ...projects.map((p) => ({
       url: `${siteUrl}/projects/${p.slug}`,

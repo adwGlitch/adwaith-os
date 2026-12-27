@@ -142,4 +142,33 @@ describe("window manager reducer", () => {
     const positions = new Set(Object.values(s.windows).map((w) => `${w.rect.x},${w.rect.y}`));
     expect(positions.size).toBe(4);
   });
+
+  it("snaps windows to left/right split and restores previous geometry", () => {
+    let s = open(initialState(VP), "a", { size: { w: 600, h: 400 } });
+    const before = s.windows.a.rect;
+    const area = desktopArea(VP);
+
+    s = wmReducer(s, { type: "snap", id: "a", zone: "left" });
+    expect(s.windows.a.snapZone).toBe("left");
+    expect(s.windows.a.rect).toEqual({ x: 0, y: 0, w: Math.round(area.w / 2), h: area.h });
+
+    s = wmReducer(s, { type: "snap", id: "a", zone: "right" });
+    expect(s.windows.a.snapZone).toBe("right");
+    expect(s.windows.a.rect.x).toBe(Math.round(area.w / 2));
+
+    s = wmReducer(s, { type: "snap", id: "a", zone: "none" });
+    expect(s.windows.a.snapZone).toBe("none");
+    expect(s.windows.a.rect).toEqual(before);
+  });
+
+  it("cycles active window focus across open windows", () => {
+    let s = open(open(open(initialState(VP), "a"), "b"), "c");
+    expect(activeId(s)).toBe("c");
+    s = wmReducer(s, { type: "cycleFocus", direction: 1 });
+    expect(activeId(s)).toBe("a");
+    s = wmReducer(s, { type: "cycleFocus", direction: 1 });
+    expect(activeId(s)).toBe("b");
+    s = wmReducer(s, { type: "cycleFocus", direction: -1 });
+    expect(activeId(s)).toBe("a");
+  });
 });

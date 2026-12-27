@@ -1,16 +1,15 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { projectBySlug } from "@/data/projects";
+import { folderById, projectBySlug } from "@/data/projects";
 import { githubSnapshot } from "@/lib/github-stats";
-import { githubUrl } from "@/lib/links";
 import { useWm } from "@/components/os/WindowManager";
 import { PixelIcon } from "@/components/os/PixelIcon";
 import { ArchitectureDiagram } from "@/components/diagrams/ArchitectureDiagram";
-import { DevBadge, ExtLink, StatusPill, TabPanel, Tabs, Tag, statusHelp } from "@/components/ui";
+import { ExtLink, StatusPill, TabPanel, Tabs, Tag, statusHelp } from "@/components/ui";
 import { projectIcon } from "@/lib/apps-meta";
 import type { AppProps } from "@/components/os/app-components";
-import { CopyButton, SectionTitle } from "./common";
+import { SectionTitle } from "./common";
 import { Gallery } from "./Gallery";
 
 const fmt = (iso?: string) =>
@@ -29,9 +28,9 @@ export function ProjectWindow({ slug }: AppProps) {
       <div className="pane">
         <div className="pane-inner prose-os">
           <h1>404: project not found</h1>
-          <p>There is no project called “{slug}”. Try the Projects window.</p>
+          <p>There is no project called “{slug}”. Open PROJECTS.exe to browse available projects.</p>
           <button type="button" className="btn btn-primary" onClick={() => open("projects")}>
-            Open Projects
+            Open PROJECTS.exe
           </button>
         </div>
       </div>
@@ -40,37 +39,59 @@ export function ProjectWindow({ slug }: AppProps) {
 
   const tabs = [
     { id: "overview", label: "Overview" },
-    ...(p.howItWorks || p.architecture ? [{ id: "how", label: "How it works" }] : []),
-    { id: "eng", label: "Engineering" },
-    ...(p.screenshots?.length ? [{ id: "shots", label: `Screenshots (${p.screenshots.length})` }] : []),
-    { id: "run", label: "Run it" },
+    { id: "arch", label: "Architecture" },
+    { id: "contrib", label: "Contribution & Status" },
+    { id: "shots", label: "Screenshots" },
   ];
-  const gh = githubUrl(p.repo);
-  const hasEmbed = p.demo.kind === "embed" && !!p.demo.url;
+  const gh = p.repoAccessible ? p.githubUrl : null;
+  const folder = folderById(p.category);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-3 bg-[var(--c-face)] px-3 py-2">
         <PixelIcon name={projectIcon(p)} size={36} />
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 font-[family-name:var(--font-pixel)] text-[22px] leading-tight text-[var(--c-ink)]">{p.name}</h1>
+          <h1 className="m-0 font-[family-name:var(--font-pixel)] text-[22px] leading-tight text-[var(--c-ink)]">
+            {p.name}
+          </h1>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <StatusPill status={p.status} />
-            <DevBadge development={p.development} />
-            <span className="label-px !text-[11.5px]">{p.category === "built" ? "Built project" : "Important project"}</span>
+            <span className="label-px !text-[11.5px]">{p.exe}</span>
+            {folder ? (
+              <button
+                type="button"
+                className="pill cursor-pointer hover:bg-[#dce6f7]"
+                data-kind="tag"
+                onClick={() => open("projects", { tab: folder.id })}
+              >
+                {folder.label}
+              </button>
+            ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {hasEmbed ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => open(`demo:${p.slug}`)}>
-              <PixelIcon name="run" size={14} /> Live Demo
-            </button>
-          ) : null}
-          {gh ? (
-            <ExtLink href={gh} variant="button" className="btn-sm">
-              {p.note ? "GitHub (placeholder repo)" : "GitHub"}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => open("projects", { tab: p.category })}
+          >
+            ← Explorer
+          </button>
+          {p.demoUrl ? (
+            <ExtLink href={p.demoUrl} variant="primary" className="btn-sm">
+              Live Demo
             </ExtLink>
           ) : null}
+          {gh ? (
+            <ExtLink href={gh} variant={p.demoUrl ? "button" : "primary"} className="btn-sm">
+              GitHub Repo
+            </ExtLink>
+          ) : (
+            <span className="pill" data-status={p.status === "NEEDS REVIEW" ? "NEEDS REVIEW" : "LOCAL ONLY"}>
+              {p.repo ? "Repo Private / Pending" : "Concept Placeholder"}
+            </span>
+          )}
         </div>
       </div>
 
@@ -78,36 +99,57 @@ export function ProjectWindow({ slug }: AppProps) {
 
       <div className="pane" style={{ flex: 1 }}>
         <div className="pane-inner prose-os">
+          {p.reviewReason || p.status === "NEEDS REVIEW" ? (
+            <div className="groupbox !mt-0 mb-3" role="note">
+              <span className="groupbox-label">NEEDS REVIEW — Verification &amp; Scope Notice</span>
+              <p className="!my-0 text-[13.5px]">
+                {p.reviewReason ?? p.statusSummary}
+              </p>
+            </div>
+          ) : null}
+
+          {p.attribution ? (
+            <div className="groupbox !mt-0 mb-3" role="note">
+              <span className="groupbox-label">Attribution · {p.attribution.label}</span>
+              <p className="!my-0 text-[13.5px]">
+                {p.attribution.detail}
+                {p.attribution.upstreamUrl ? (
+                  <>
+                    {" "}
+                    <ExtLink href={p.attribution.upstreamUrl}>{p.attribution.upstreamUrl}</ExtLink>
+                  </>
+                ) : null}
+              </p>
+            </div>
+          ) : null}
+
           {p.note ? (
             <div className="groupbox !mt-0 mb-4" role="note">
-              <span className="groupbox-label">Heads up</span>
-              <p className="!my-0">{p.note}</p>
+              <span className="groupbox-label">Project note</span>
+              <p className="!my-0 text-[14px]">{p.note}</p>
             </div>
           ) : null}
 
           <TabPanel idBase={base} id="overview" active={tab === "overview"}>
-            <p className="!mt-0 text-[16px]">{p.overview}</p>
+            <SectionTitle>Project description</SectionTitle>
+            <p className="!mt-0 text-[15.5px]">{p.overview}</p>
 
-            {p.problem || p.solution ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {p.problem ? (
-                  <section>
-                    <SectionTitle>Problem</SectionTitle>
-                    <p className="!mt-0">{p.problem}</p>
-                  </section>
-                ) : null}
-                {p.solution ? (
-                  <section>
-                    <SectionTitle>Solution</SectionTitle>
-                    <p className="!mt-0">{p.solution}</p>
-                  </section>
-                ) : null}
-              </div>
-            ) : null}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <section>
+                <SectionTitle>Problem statement</SectionTitle>
+                <p className="!mt-0">{p.problem}</p>
+              </section>
+              {p.solution ? (
+                <section>
+                  <SectionTitle>Approach</SectionTitle>
+                  <p className="!mt-0">{p.solution}</p>
+                </section>
+              ) : null}
+            </div>
 
             {p.features?.length ? (
               <>
-                <SectionTitle>Features</SectionTitle>
+                <SectionTitle>Key capabilities</SectionTitle>
                 <ul>
                   {p.features.map((f) => (
                     <li key={f}>{f}</li>
@@ -116,7 +158,7 @@ export function ProjectWindow({ slug }: AppProps) {
               </>
             ) : null}
 
-            <SectionTitle>Technologies</SectionTitle>
+            <SectionTitle>Technologies used</SectionTitle>
             <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" style={{ maxWidth: "none" }}>
               {p.stack.map((s) => (
                 <li key={s}>
@@ -125,35 +167,53 @@ export function ProjectWindow({ slug }: AppProps) {
               ))}
             </ul>
 
-            <SectionTitle>At a glance</SectionTitle>
+            <SectionTitle>Repository &amp; deployment status</SectionTitle>
             <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[14px]">
+              <dt className="font-semibold">Category</dt>
+              <dd className="m-0">{folder?.label ?? p.category}</dd>
               <dt className="font-semibold">Status</dt>
               <dd className="m-0">
-                {p.status} — {statusHelp[p.status]}
+                <b>{p.status}</b> — {p.statusSummary}
               </dd>
-              <dt className="font-semibold">Development</dt>
-              <dd className="m-0">{p.devNote}</dd>
-              {repo ? (
+              <dt className="font-semibold">GitHub</dt>
+              <dd className="m-0">
+                {gh ? (
+                  <span>
+                    <ExtLink href={gh}>{gh}</ExtLink>
+                    {repo ? (
+                      <span className="text-[var(--c-ink-2)]">
+                        {" "}
+                        (created {fmt(repo.createdAt)} · pushed {fmt(repo.pushedAt)})
+                      </span>
+                    ) : null}
+                  </span>
+                ) : (
+                  <span>{p.repoPlaceholder}</span>
+                )}
+              </dd>
+              {p.demoUrl ? (
                 <>
-                  <dt className="font-semibold">Repository</dt>
+                  <dt className="font-semibold">External demo</dt>
                   <dd className="m-0">
-                    created {fmt(repo.createdAt)} · last push {fmt(repo.pushedAt)}
-                    <span className="text-[var(--c-ink-2)]"> (GitHub API)</span>
+                    <ExtLink href={p.demoUrl}>{p.demoUrl}</ExtLink>
                   </dd>
                 </>
               ) : null}
               {p.facts?.map((f) => (
                 <FactRow key={f.label} label={f.label} value={f.value} />
               ))}
-              <dt className="font-semibold">Verified</dt>
-              <dd className="m-0">{p.verification}</dd>
             </dl>
           </TabPanel>
 
-          <TabPanel idBase={base} id="how" active={tab === "how"}>
-            {p.howItWorks ? (
+          <TabPanel idBase={base} id="arch" active={tab === "arch"}>
+            <SectionTitle>Technical architecture</SectionTitle>
+            <div className="bevel-in !shadow-none border border-[var(--c-rule)] bg-[var(--c-paper-2)] p-3">
+              <ArchitectureDiagram rows={p.architecture} label={`${p.name} technical architecture`} />
+            </div>
+
+            {p.howItWorks?.length ? (
               <>
-                <SectionTitle>How it works</SectionTitle>
+                <SectionTitle>System data flow</SectionTitle>
                 <ol className="!mt-0">
                   {p.howItWorks.map((s) => (
                     <li key={s}>{s}</li>
@@ -161,46 +221,53 @@ export function ProjectWindow({ slug }: AppProps) {
                 </ol>
               </>
             ) : null}
-            {p.architecture ? (
+          </TabPanel>
+
+          <TabPanel idBase={base} id="contrib" active={tab === "contrib"}>
+            <SectionTitle>My contribution</SectionTitle>
+            <p className="!mt-0">{p.contribution}</p>
+
+            {p.attribution ? (
               <>
-                <SectionTitle>Architecture</SectionTitle>
-                <div className="bevel-in !shadow-none border border-[var(--c-rule)] bg-[var(--c-paper-2)] p-3">
-                  <ArchitectureDiagram rows={p.architecture} label={`${p.name} architecture`} />
+                <SectionTitle>Team, fork &amp; upstream attribution</SectionTitle>
+                <div className="panel p-3 text-[14px]">
+                  <p className="!m-0 font-semibold text-[var(--c-navy)]">{p.attribution.label}</p>
+                  <p className="!mb-0 !mt-1">{p.attribution.detail}</p>
+                  {p.attribution.upstreamUrl ? (
+                    <p className="!mb-0 !mt-1.5">
+                      Upstream link: <ExtLink href={p.attribution.upstreamUrl}>{p.attribution.upstreamUrl}</ExtLink>
+                    </p>
+                  ) : null}
                 </div>
               </>
             ) : null}
-          </TabPanel>
 
-          <TabPanel idBase={base} id="eng" active={tab === "eng"}>
-            {p.contribution ? (
-              <>
-                <SectionTitle>My contribution</SectionTitle>
-                <p className="!mt-0">{p.contribution}</p>
-              </>
-            ) : null}
-            <div className="groupbox" role="note">
-              <span className="groupbox-label">Development</span>
+            <div className="groupbox mt-4" role="note">
+              <span className="groupbox-label">Current development status</span>
               <p className="!my-0 flex flex-wrap items-center gap-2">
-                <DevBadge development={p.development} />
-                <span>{p.devNote}</span>
+                <StatusPill status={p.status} />
+                <span>{p.statusSummary}</span>
               </p>
+              <p className="!mb-0 !mt-2 text-[13px] text-[var(--c-ink-2)]">{statusHelp[p.status]}</p>
             </div>
-            {p.challenges?.length ? (
-              <>
-                <SectionTitle>Technical challenges</SectionTitle>
-                <ul className="m-0 list-none space-y-3 p-0" style={{ maxWidth: "none" }}>
-                  {p.challenges.map((c) => (
-                    <li key={c.title} className="panel p-3">
-                      <p className="!m-0 font-semibold">{c.title}</p>
-                      <p className="!mb-0 !mt-1 text-[14px]">{c.detail}</p>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+
+            <SectionTitle>GitHub link</SectionTitle>
+            <div className="panel p-3 text-[14px]">
+              {gh ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{p.repoPlaceholder}</span>
+                  <ExtLink href={gh} variant="button" className="btn-sm">
+                    Open on GitHub
+                  </ExtLink>
+                </div>
+              ) : (
+                <p className="!m-0 text-[var(--c-ink-2)]">{p.repoPlaceholder}</p>
+              )}
+            </div>
+
             {p.future?.length ? (
               <>
-                <SectionTitle>Future improvements</SectionTitle>
+                <SectionTitle>Next engineering milestones</SectionTitle>
                 <ul>
                   {p.future.map((f) => (
                     <li key={f}>{f}</li>
@@ -211,46 +278,79 @@ export function ProjectWindow({ slug }: AppProps) {
           </TabPanel>
 
           <TabPanel idBase={base} id="shots" active={tab === "shots"}>
-            {p.screenshots?.length ? <Gallery shots={p.screenshots} projectName={p.name} /> : null}
+            <SectionTitle>Screenshots</SectionTitle>
+            {p.screenshots?.length ? (
+              <Gallery shots={p.screenshots} projectName={p.name} />
+            ) : (
+              <div className="panel p-4" role="region" aria-label="Screenshots placeholder">
+                <div
+                  className="bevel-in grid place-items-center bg-[#e9edf2] p-6 text-center"
+                  style={{ minHeight: 200 }}
+                >
+                  <div className="flex max-w-[420px] flex-col items-center gap-2">
+                    <PixelIcon name={projectIcon(p)} size={48} />
+                    <p className="!m-0 font-[family-name:var(--font-pixel)] text-[17px] text-[var(--c-navy)]">
+                      Screenshots Placeholder
+                    </p>
+                    <p className="!m-0 text-[13.5px] text-[var(--c-ink-2)]">{p.screenshotsPlaceholder}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </TabPanel>
 
-          <TabPanel idBase={base} id="run" active={tab === "run"}>
-            <SectionTitle>Live demo</SectionTitle>
-            <p className="!mt-0">{p.demo.note}</p>
-            {hasEmbed ? (
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-primary" onClick={() => open(`demo:${p.slug}`)}>
-                  <PixelIcon name="run" size={16} /> Launch {p.exe}
-                </button>
-                <ExtLink href={p.demo.url!} variant="button">
-                  Open full application
-                </ExtLink>
-              </div>
-            ) : null}
-            {p.needs?.length ? (
-              <>
-                <SectionTitle>What it needs</SectionTitle>
-                <ul>
-                  {p.needs.map((n) => (
-                    <li key={n}>{n}</li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {p.runLocally?.length ? (
-              <>
-                <SectionTitle>Run it locally</SectionTitle>
-                <pre className="m-0 overflow-x-auto bg-[#0a1020] p-3 font-[family-name:var(--font-mono)] text-[12.5px] leading-relaxed text-[#b8f5cf]">
-                  {p.runLocally.join("\n")}
-                </pre>
-                <div className="mt-2">
-                  <CopyButton text={p.runLocally.join("\n")} label="Copy commands" />
-                </div>
-              </>
-            ) : null}
-          </TabPanel>
+          <section className="mt-4 pt-3" style={{ borderTop: "1px dashed var(--c-rule)" }} aria-label="Personal project notes">
+            <ProjectPersonalNotes slug={p.slug} name={p.name} />
+          </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProjectPersonalNotes({ slug, name }: { slug: string; name: string }) {
+  const key = "adwaithos:projectNotes:v1";
+  const [note, setNote] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      const map = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, string>;
+      return map[slug] ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [saved, setSaved] = useState(false);
+
+  const save = (val: string) => {
+    setNote(val);
+    setSaved(false);
+    try {
+      const map = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, string>;
+      map[slug] = val;
+      window.localStorage.setItem(key, JSON.stringify(map));
+      setSaved(true);
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  return (
+    <div className="panel p-2.5 text-[13px]">
+      <div className="mb-1 flex items-center justify-between">
+        <strong className="font-[family-name:var(--font-pixel)] text-[14px] text-[var(--c-navy)]">
+          Personal Workspace Notes — {name}
+        </strong>
+        <span className="text-[11px] text-[var(--c-ink-2)]">{saved ? "Saved locally" : "Local-only"}</span>
+      </div>
+      <textarea
+        value={note}
+        onChange={(e) => save(e.target.value)}
+        placeholder="Jot down personal notes, ideas, or bookmarks for this project (stored in localStorage)…"
+        aria-label={`Personal notes for ${name}`}
+        className="w-full rounded p-2 text-[12.5px]"
+        rows={2}
+        style={{ background: "#fff", color: "#141720", border: "1px solid var(--c-rule)" }}
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useWm } from "@/components/os/WindowManager";
 import { useWindowContext } from "@/components/os/Window";
 import { useSiteStats } from "@/components/os/SiteContext";
 import { triggerEffect } from "@/components/os/Effects";
+import { PREF_KEYS, writePref } from "@/lib/prefs";
 import { cn } from "@/lib/cn";
 
 interface Row extends TermLine {
@@ -14,20 +15,22 @@ interface Row extends TermLine {
 }
 
 const KIND_CLASS: Record<NonNullable<TermLine["kind"]>, string> = {
-  out: "text-[#d6e2ff]",
-  err: "text-[#ff8e86]",
-  dim: "text-[#7f93c7]",
-  accent: "text-[#ffd23f]",
-  ok: "text-[var(--c-phosphor)]",
+  out: "text-[#dce7f7]",
+  err: "text-[#ff9b93]",
+  dim: "text-[#8aa4c4]",
+  accent: "text-[#f7dc88]",
+  ok: "text-[#7dd3a6]",
 };
 
 const WELCOME: TermLine[] = [
   ...BANNER.map((t) => ({ text: t, kind: "accent" as const })),
   { text: "" },
-  { text: "DhirajOS Terminal [Version 1.0]  —  a portfolio shell, not a real one", kind: "dim" },
-  { text: "Type help to list commands. Try: neofetch, projects, open scoutlens", kind: "dim" },
+  { text: "ADWAITH.OS Shell [Version 1.0.0] — Interactive Portfolio Terminal", kind: "dim" },
+  { text: "Type `help` for commands. Try: whoami, neofetch, projects, open flowroute", kind: "dim" },
   { text: "" },
 ];
+
+const QUICK_CMDS = ["help", "whoami", "neofetch", "projects", "skills", "journey", "clear"];
 
 export function TerminalApp() {
   const { open, close } = useWm();
@@ -45,7 +48,6 @@ export function TerminalApp() {
   const timer = useRef<number | null>(null);
   const reduceMotion = useRef(false);
 
-  // Output is revealed line by line. The tick function lives in a ref so it can re-schedule itself.
   const tick = useRef<() => void>(() => {});
   useEffect(() => {
     tick.current = () => {
@@ -55,7 +57,7 @@ export function TerminalApp() {
         return;
       }
       setRows((r) => [...r, next]);
-      timer.current = window.setTimeout(() => tick.current(), 14);
+      timer.current = window.setTimeout(() => tick.current(), 12);
     };
   }, []);
 
@@ -66,11 +68,9 @@ export function TerminalApp() {
       return;
     }
     queue.current.push(...added);
-    // start on a timer (not synchronously) so an unmount/remount can cancel it cleanly
     if (timer.current === null) timer.current = window.setTimeout(() => tick.current(), 0);
   }, []);
 
-  // initial banner (typed line by line) + focus
   useEffect(() => {
     reduceMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     startedAt.current = Date.now();
@@ -99,24 +99,30 @@ export function TerminalApp() {
         queue.current = [];
         setRows([]);
       } else if (e.type === "effect") triggerEffect(e.name);
+      else if (e.type === "wallpaper") writePref(PREF_KEYS.wallpaper, e.name);
       else if (e.type === "close") close(windowId);
     }
+  };
+
+  const runCommand = (rawInput: string) => {
+    const trimmed = rawInput.trim();
+    if (trimmed) setHistory((h) => [...h, trimmed]);
+    const result = execute(rawInput, {
+      stats,
+      history: [...history, trimmed].filter(Boolean),
+      now: new Date(),
+      uptimeMs: Date.now() - startedAt.current,
+    });
+    const isClear = result.effects?.some((e) => e.type === "clear");
+    if (!isClear) enqueue([{ text: rawInput, prompt: PROMPT }, ...result.lines]);
+    applyEffects(result.effects);
   };
 
   const submit = () => {
     const input = value;
     setValue("");
     setCursor(null);
-    if (input.trim()) setHistory((h) => [...h, input.trim()]);
-    const result = execute(input, {
-      stats,
-      history: [...history, input.trim()].filter(Boolean),
-      now: new Date(),
-      uptimeMs: Date.now() - startedAt.current,
-    });
-    const isClear = result.effects?.some((e) => e.type === "clear");
-    if (!isClear) enqueue([{ text: input, prompt: PROMPT }, ...result.lines]);
-    applyEffects(result.effects);
+    runCommand(input);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -159,7 +165,7 @@ export function TerminalApp() {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col bg-[#060a16] font-[family-name:var(--font-mono)] text-[13.5px] leading-[1.55] -outline-offset-[3px] focus-within:outline focus-within:outline-2 focus-within:outline-[#ffd23f]"
+      className="flex h-full min-h-0 flex-col bg-[#0b1420] font-[family-name:var(--font-mono)] text-[13.5px] leading-[1.55] -outline-offset-[3px] focus-within:outline focus-within:outline-2 focus-within:outline-[#f7dc88]"
       onClick={() => {
         if (!window.getSelection()?.toString()) inputRef.current?.focus();
       }}
@@ -176,19 +182,24 @@ export function TerminalApp() {
           <div key={r.id} className={cn("whitespace-pre-wrap break-words", KIND_CLASS[r.kind ?? "out"])}>
             {r.prompt ? (
               <>
-                <span className="text-[var(--c-phosphor)]">{r.prompt}</span> <span className="text-white">{r.text}</span>
+                <span className="text-[#7dd3a6]">{r.prompt}</span> <span className="text-white">{r.text}</span>
               </>
             ) : r.href ? (
-              <a href={r.href} target={r.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" className="text-[#8fb4ff] underline">
+              <a
+                href={r.href}
+                target={r.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="text-[#9cc2ff] underline"
+              >
                 {r.text}
               </a>
             ) : (
-              r.text || " "
+              r.text || "\u00A0"
             )}
           </div>
         ))}
         <div className="flex items-center gap-2">
-          <label htmlFor="term-input" className="text-[var(--c-phosphor)]">
+          <label htmlFor="term-input" className="text-[#7dd3a6]">
             {PROMPT}
           </label>
           <input
@@ -197,7 +208,7 @@ export function TerminalApp() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 font-[inherit] text-white caret-[var(--c-phosphor)] outline-none"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 font-[inherit] text-white caret-[#7dd3a6] outline-none"
             style={{ fontSize: "inherit" }}
             spellCheck={false}
             autoCapitalize="off"
@@ -206,6 +217,27 @@ export function TerminalApp() {
             aria-label="Terminal command input"
           />
         </div>
+      </div>
+
+      {/* Touch-friendly quick commands for mobile and tablet convenience */}
+      <div
+        className="flex flex-wrap items-center gap-1.5 border-t border-[#22364d] bg-[#101c2c] px-2.5 py-2"
+        role="group"
+        aria-label="Quick terminal commands"
+      >
+        {QUICK_CMDS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="border border-[#365373] bg-[#182a40] px-2 py-1 font-[family-name:var(--font-mono)] text-[12px] text-[#dce7f7] hover:bg-[#223b59]"
+            onClick={(e) => {
+              e.stopPropagation();
+              runCommand(c);
+            }}
+          >
+            {c}
+          </button>
+        ))}
       </div>
     </div>
   );

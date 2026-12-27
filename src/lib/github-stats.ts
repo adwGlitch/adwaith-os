@@ -7,6 +7,7 @@ export interface GithubRepo {
   fork: boolean;
   archived: boolean;
   stars: number;
+  forks?: number;
   createdAt: string;
   pushedAt: string;
   url: string;

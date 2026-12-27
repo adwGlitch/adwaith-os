@@ -15,12 +15,12 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const USER = "uppadadhiraj";
+const USER = "adwGlitch";
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../src/data/github.snapshot.json");
 
 const headers = {
   Accept: "application/vnd.github+json",
-  "User-Agent": "dhiraj-os-portfolio-sync",
+  "User-Agent": "adwaith-os-portfolio-sync",
   "X-GitHub-Api-Version": "2022-11-28",
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 };
@@ -67,6 +67,7 @@ const snapshot = {
       fork: r.fork,
       archived: r.archived,
       stars: r.stargazers_count,
+      forks: r.forks_count ?? 0,
       createdAt: r.created_at,
       pushedAt: r.pushed_at,
       url: r.html_url,

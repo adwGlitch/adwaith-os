@@ -1,3 +1,4 @@
+import type { SnapZone } from "@/lib/contracts/os";
 import type { OpenSpec, Rect, Viewport, WinState, WmAction, WmState } from "./types";
 
 export const TASKBAR_H = 40;
@@ -38,6 +39,14 @@ const fullRect = (vp: Viewport): Rect => {
   return { x: 0, y: 0, w: a.w, h: a.h };
 };
 
+const snapRect = (zone: SnapZone, vp: Viewport): Rect => {
+  const a = desktopArea(vp);
+  if (zone === "left") return { x: 0, y: 0, w: Math.round(a.w / 2), h: a.h };
+  if (zone === "right") return { x: Math.round(a.w / 2), y: 0, w: a.w - Math.round(a.w / 2), h: a.h };
+  if (zone === "fullscreen") return { x: 0, y: 0, w: vp.w, h: vp.h };
+  return fullRect(vp);
+};
+
 function initialRect(spec: OpenSpec, vp: Viewport, seq: number): Rect {
   const area = desktopArea(vp);
   const want = spec.size ?? DEFAULT_SIZE;
@@ -59,9 +68,13 @@ export function wmReducer(state: WmState, action: WmAction): WmState {
       if (vp.w === state.viewport.w && vp.h === state.viewport.h && vp.mobile === state.viewport.mobile) return state;
       const windows: Record<string, WinState> = {};
       for (const [id, win] of Object.entries(state.windows)) {
-        windows[id] = win.maximized
-          ? { ...win, rect: fullRect(vp) }
-          : { ...win, rect: clampRect(win.rect, vp), restoreRect: win.restoreRect && clampRect(win.restoreRect, vp) };
+        if (win.maximized) {
+          windows[id] = { ...win, rect: fullRect(vp) };
+        } else if (win.snapZone && win.snapZone !== "none") {
+          windows[id] = { ...win, rect: snapRect(win.snapZone, vp) };
+        } else {
+          windows[id] = { ...win, rect: clampRect(win.rect, vp), restoreRect: win.restoreRect && clampRect(win.restoreRect, vp) };
+        }
       }
       return { ...state, viewport: vp, windows };
     }
@@ -146,12 +159,65 @@ export function wmReducer(state: WmState, action: WmAction): WmState {
       const w = state.windows[action.id];
       if (!w) return state;
       const next: WinState = w.maximized
-        ? { ...w, maximized: false, rect: w.restoreRect ?? w.rect, restoreRect: undefined }
-        : { ...w, maximized: true, restoreRect: w.rect, rect: fullRect(state.viewport) };
+        ? { ...w, maximized: false, snapZone: "none", rect: w.restoreRect ?? w.rect, restoreRect: undefined }
+        : { ...w, maximized: true, snapZone: "none", restoreRect: w.restoreRect ?? w.rect, rect: fullRect(state.viewport) };
       return {
         ...state,
         windows: { ...state.windows, [action.id]: next },
         order: toFront(state.order, action.id),
+      };
+    }
+
+    case "snap": {
+      const w = state.windows[action.id];
+      if (!w || state.viewport.mobile) return state;
+      if (action.zone === "none") {
+        if (!w.snapZone || w.snapZone === "none") return state;
+        return {
+          ...state,
+          windows: {
+            ...state.windows,
+            [action.id]: {
+              ...w,
+              maximized: false,
+              snapZone: "none",
+              rect: w.restoreRect ?? w.rect,
+              restoreRect: undefined,
+            },
+          },
+          order: toFront(state.order, action.id),
+        };
+      }
+      const next: WinState = {
+        ...w,
+        minimized: false,
+        maximized: false,
+        snapZone: action.zone,
+        restoreRect: w.restoreRect ?? w.rect,
+        rect: snapRect(action.zone, state.viewport),
+      };
+      return {
+        ...state,
+        windows: { ...state.windows, [action.id]: next },
+        order: toFront(state.order, action.id),
+      };
+    }
+
+    case "cycleFocus": {
+      if (state.order.length === 0) return state;
+      const list = Object.values(state.windows).sort((a, b) => a.openedAt - b.openedAt).map((x) => x.id);
+      if (list.length === 0) return state;
+      const cur = activeId(state);
+      const idx = cur ? list.indexOf(cur) : -1;
+      const step = action.direction ?? 1;
+      const nextIdx = idx < 0 ? 0 : (idx + step + list.length) % list.length;
+      const targetId = list[nextIdx];
+      const w = state.windows[targetId];
+      if (!w) return state;
+      return {
+        ...state,
+        windows: { ...state.windows, [targetId]: { ...w, minimized: false } },
+        order: toFront(state.order, targetId),
       };
     }
 
@@ -160,14 +226,14 @@ export function wmReducer(state: WmState, action: WmAction): WmState {
       if (!w || w.maximized) return state;
       const rect = clampRect({ ...w.rect, x: action.x, y: action.y }, state.viewport);
       if (rect.x === w.rect.x && rect.y === w.rect.y) return state;
-      return { ...state, windows: { ...state.windows, [action.id]: { ...w, rect } } };
+      return { ...state, windows: { ...state.windows, [action.id]: { ...w, rect, snapZone: "none" } } };
     }
 
     case "resize": {
       const w = state.windows[action.id];
       if (!w || w.maximized) return state;
       const rect = clampRect(action.rect, state.viewport);
-      return { ...state, windows: { ...state.windows, [action.id]: { ...w, rect } } };
+      return { ...state, windows: { ...state.windows, [action.id]: { ...w, rect, snapZone: "none" } } };
     }
 
     case "taskbar": {

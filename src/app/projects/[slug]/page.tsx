@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Os } from "@/components/os/Os";
 import { SeoOutline } from "@/components/SeoOutline";
 import { projectBySlug, projects } from "@/data/projects";
+import { profile } from "@/data/profile";
 import { computeStats } from "@/lib/github-stats";
 
 export const dynamicParams = false;
@@ -19,7 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
     title: p.name,
     description: p.tagline,
     alternates: { canonical: `/projects/${p.slug}` },
-    openGraph: { title: `${p.name} — Dhiraj Reddy`, description: p.tagline, url: `/projects/${p.slug}` },
+    openGraph: {
+      title: `${p.name} — ${profile.displayName}`,
+      description: p.tagline,
+      url: `/projects/${p.slug}`,
+    },
   };
 }
 

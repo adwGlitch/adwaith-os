@@ -1,81 +1,72 @@
 /**
- * Skills are grouped, and each one says where it was actually used.
- * level "used"      → appears in at least one public project (evidence lists the slugs).
- * level "familiar"  → something I know, listed on my resume or stated by me, with no public project yet.
+ * Skills organized strictly around Adwaith Krishna S's actual engineering areas.
+ * No fabricated proficiency percentages or skill meters are shown anywhere.
  */
 export interface Skill {
   name: string;
-  level: "used" | "familiar";
+  focus: "core" | "active" | "exploring";
   evidence: string[];
+  note?: string;
 }
+
 export interface SkillGroup {
   group: string;
+  summary: string;
   skills: Skill[];
 }
 
-const used = (name: string, ...evidence: string[]): Skill => ({ name, level: "used", evidence });
-const familiar = (name: string): Skill => ({ name, level: "familiar", evidence: [] });
+const skill = (
+  name: string,
+  focus: Skill["focus"],
+  evidence: string[],
+  note?: string,
+): Skill => ({ name, focus, evidence, note });
 
 export const skillGroups: SkillGroup[] = [
   {
-    group: "Languages",
+    group: "Embedded Systems",
+    summary: "Microcontroller hardware, physical sensors, IoT telemetry, and electronics prototyping.",
     skills: [
-      used("Python", "verascope", "scoutlens", "study-buddy", "fake-news-predictor", "ai-analytics"),
-      used("Java", "student-management-system"),
-      used("SQL", "job-application-tracker", "scarflow", "verascope"),
-      familiar("C"),
+      skill("ESP32", "core", ["cattle-health", "farmguard-ai", "agriguard", "galea-x"]),
+      skill("Arduino", "core", ["agriguard", "farmguard-ai"]),
+      skill("Sensors & Interfacing (IMU, Environmental, Vitals)", "core", ["cattle-health", "agriguard", "galea-x"]),
+      skill("IoT Telemetry & Wireless Nodes", "active", ["cattle-health", "farmguard-ai", "agriguard", "galea-x"]),
+      skill("Electronics & Embedded C/C++", "core", ["cattle-health", "vegapilot", "agriguard", "galea-x"]),
     ],
   },
   {
     group: "AI / ML",
+    summary: "Applied machine learning, deep learning frameworks, transformers, and visual intelligence.",
     skills: [
-      used("Machine Learning", "fake-news-predictor", "house-prediction"),
-      used("NLP", "fake-news-predictor", "spam-ham-mail-checker"),
-      used("Computer Vision", "rainfoghaze", "smartride"),
-      used("Generative AI", "interview-coach", "study-buddy", "scoutlens"),
-      used("RAG", "study-buddy", "verascope"),
-      used("AI Agents", "verascope", "scoutlens", "ai-analytics"),
-      familiar("PydanticAI"),
+      skill("Python", "core", ["dermaai", "fmcw-radar-lab", "bioelectric-research", "formfit-ai", "silent-lip-reader"]),
+      skill("PyTorch", "active", ["dermaai"]),
+      skill("Transformers", "exploring", [], "Model architectures and modern NLP/multimodal workflows"),
+      skill("Hugging Face", "active", ["silent-lip-reader"], "Pretrained VSR space integration & ecosystem"),
+      skill("Computer Vision", "core", ["dermaai", "formfit-ai", "silent-lip-reader", "rise-of-the-repborn"], "OpenCV preprocessing & pose/vision inference"),
     ],
   },
   {
-    group: "Backend",
+    group: "Software",
+    summary: "Full-stack web applications, APIs, and interactive developer tooling.",
     skills: [
-      used("FastAPI", "verascope", "job-application-tracker"),
-      used("Django", "rainfoghaze"),
-      used("SQLAlchemy", "verascope", "job-application-tracker"),
-      used("REST API design", "verascope", "job-application-tracker"),
-      familiar("Spring Boot"),
-      familiar("Flask"),
+      skill("Python", "core", ["dermaai", "silent-lip-reader", "jarvis-ai-assistant", "fmcw-radar-lab"]),
+      skill("JavaScript", "core", ["electraquest", "farmguard-ai", "smartspend", "password-strength-analyzer"]),
+      skill("TypeScript", "active", ["flowroute", "dermaai", "remindsync", "vlsi-watertank"]),
+      skill("React", "active", ["flowroute", "dermaai", "electraquest", "smartspend", "vlsi-watertank"]),
+      skill("Next.js", "active", ["flowroute", "dermaai", "remindsync"]),
     ],
   },
   {
-    group: "Frontend",
-    skills: [used("Streamlit", "study-buddy", "fake-news-predictor", "interview-coach", "ai-analytics", "iris-predictor", "movie-recommendations")],
-  },
-  {
-    group: "Data",
+    group: "Engineering",
+    summary: "Core Electronics & Communication Engineering foundations across signals, circuits, and control.",
     skills: [
-      used("PostgreSQL", "verascope", "scarflow"),
-      used("MySQL", "job-application-tracker", "student-management-system"),
-      used("SQLite", "scoutlens"),
-      used("ChromaDB", "study-buddy", "verascope"),
-      used("pandas / NumPy / Matplotlib", "ai-analytics", "house-prediction"),
-      familiar("MongoDB"),
-      familiar("Power BI"),
-    ],
-  },
-  {
-    group: "Tools",
-    skills: [
-      used("Docker", "verascope"),
-      used("Git & GitHub", "study-buddy", "fake-news-predictor", "interview-coach"),
-      used("Claude Code (AI-assisted development)", "verascope", "scoutlens", "scarflow"),
-      used("Ollama", "study-buddy", "interview-coach", "ai-analytics", "verascope"),
-      used("LangChain", "study-buddy", "interview-coach", "ai-analytics"),
-      used("Playwright / pytest", "scarflow", "scoutlens", "verascope"),
+      skill("Signal Processing", "core", ["fmcw-radar-lab", "bioelectric-research", "anchor"], "FFT, Doppler, CFAR & sensor signal pipelines"),
+      skill("Control Systems", "active", ["vlsi-watertank", "vegapilot", "galea-x"], "Feedback logic & system stability concepts"),
+      skill("Circuit Design", "core", ["cattle-health", "bioelectric-research", "agriguard"], "Sensor pinouts, schematic design & hardware integration"),
+      skill("MATLAB / Simulink", "active", [], "Academic ECE modeling, signal analysis & control simulation"),
     ],
   },
 ];
 
-export const skillCount = () => skillGroups.reduce((n, g) => n + g.skills.length, 0);
+export const skillCount = () =>
+  skillGroups.reduce((n, g) => n + g.skills.length, 0);

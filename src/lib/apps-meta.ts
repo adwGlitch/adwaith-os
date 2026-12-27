@@ -1,52 +1,283 @@
 import type { OpenSpec } from "@/lib/wm/types";
 import type { Project } from "@/data/types";
-import { demoSubject, projectBySlug } from "@/data/projects";
+import { projectBySlug } from "@/data/projects";
 
-/** Pure metadata for every desktop application. Components are mapped in components/os/app-components.tsx. */
+/** Pure metadata for every ADWAITH.OS desktop application. Components live in components/os/app-components.tsx. */
 export interface AppMeta {
   id: string;
   title: string;
   icon: string;
   size: { w: number; h: number };
-  /** URL segment for deep links: /about, /terminal … */
+  /** URL segment for deep links: /welcome, /projects, /terminal … */
   path: string;
-  /** shown on the desktop when present */
+  /** Shown on the desktop when present */
   desktop?: { label: string; hero?: boolean };
-  /** where it appears in the Start menu */
+  /** Where it appears in the Start menu */
   start?: "main" | "programs";
   blurb: string;
-  /** extra props passed to the app component */
+  /** Extra props passed to the app component */
   props?: Record<string, unknown>;
 }
 
 export const APPS: AppMeta[] = [
-  // The desktop shows only what a visitor needs first (the order here is the icon order); everything else is in Start → Programs.
-  { id: "playground", title: "RUN MY PROJECTS.exe", icon: "run", size: { w: 940, h: 640 }, path: "playground", desktop: { label: "RUN MY PROJECTS.exe", hero: true }, start: "main", blurb: "Project Playground — try the demos" },
-  { id: "projects", title: "Projects.exe", icon: "folder", size: { w: 980, h: 660 }, path: "projects", desktop: { label: "Projects" }, start: "main", blurb: "Featured, built and important projects", props: { tab: "featured" } },
-  { id: "about", title: "About Me.exe", icon: "about", size: { w: 840, h: 580 }, path: "about", desktop: { label: "About Me" }, start: "main", blurb: "Who I am and what I build" },
-  { id: "skills", title: "Skills.exe", icon: "chip", size: { w: 860, h: 600 }, path: "skills", desktop: { label: "Skills" }, start: "programs", blurb: "Skills, with the projects that prove them" },
-  { id: "resume", title: "Resume.exe", icon: "doc", size: { w: 840, h: 640 }, path: "resume", desktop: { label: "Resume" }, start: "main", blurb: "View or download my resume" },
-  { id: "github", title: "GitHub.exe", icon: "branch", size: { w: 960, h: 660 }, path: "github", desktop: { label: "GitHub" }, start: "main", blurb: "Repositories, languages and recent activity" },
-  { id: "contact", title: "Contact.exe", icon: "mail", size: { w: 580, h: 500 }, path: "contact", desktop: { label: "Contact" }, start: "main", blurb: "Email, GitHub, LinkedIn" },
-  { id: "terminal", title: "Terminal — C:\\DHIRAJ", icon: "terminal", size: { w: 760, h: 500 }, path: "terminal", desktop: { label: "Terminal" }, start: "main", blurb: "A portfolio terminal: try help, neofetch" },
-  { id: "sysinfo", title: "System Info", icon: "computer", size: { w: 640, h: 540 }, path: "system", start: "programs", blurb: "System information and what I'm exploring" },
-  { id: "blog", title: "DHIRAJ.LOG", icon: "notepad", size: { w: 1000, h: 680 }, path: "blog", desktop: { label: "My Blog" }, start: "programs", blurb: "My blog, embedded" },
-  { id: "stack", title: "STACK.exe", icon: "layers", size: { w: 940, h: 620 }, path: "stack", start: "programs", blurb: "How my technologies relate" },
-  { id: "journey", title: "JOURNEY.exe", icon: "timeline", size: { w: 780, h: 620 }, path: "journey", start: "programs", blurb: "Timeline of projects and milestones" },
-  { id: "howibuild", title: "HOW I BUILD.exe", icon: "gear", size: { w: 780, h: 580 }, path: "how-i-build", start: "programs", blurb: "My build workflow" },
-  { id: "welcome", title: "Welcome.exe", icon: "welcome", size: { w: 720, h: 600 }, path: "welcome", start: "programs", blurb: "Start here" },
-  { id: "built", title: "Built Projects.exe", icon: "folder", size: { w: 980, h: 660 }, path: "built", start: "programs", blurb: "Projects I engineered", props: { tab: "built" } },
-  { id: "important", title: "Important Projects.exe", icon: "folder", size: { w: 980, h: 660 }, path: "important", start: "programs", blurb: "Projects that matter to me, including AI-assisted ones", props: { tab: "important" } },
-  { id: "recycle", title: "Recycle Bin", icon: "bin", size: { w: 560, h: 420 }, path: "recycle-bin", blurb: "Nothing to see here. Probably." },
-  { id: "hidden", title: "DhirajOS.exe", icon: "lock", size: { w: 780, h: 580 }, path: "dhirajos", blurb: "Hidden project: this portfolio" },
+  {
+    id: "welcome",
+    title: "WELCOME.exe",
+    icon: "welcome",
+    size: { w: 780, h: 600 },
+    path: "welcome",
+    desktop: { label: "WELCOME.exe", hero: true },
+    start: "main",
+    blurb: "Start here — introduction, interests & quick links",
+  },
+  {
+    id: "about",
+    title: "ABOUT.exe",
+    icon: "about",
+    size: { w: 840, h: 600 },
+    path: "about",
+    desktop: { label: "ABOUT.exe" },
+    start: "main",
+    blurb: "Engineering journey, philosophy, learning goals & leadership",
+  },
+  {
+    id: "projects",
+    title: "PROJECTS.exe",
+    icon: "folder",
+    size: { w: 960, h: 650 },
+    path: "projects",
+    desktop: { label: "PROJECTS.exe" },
+    start: "main",
+    blurb: "Explorer for flagship builds, concepts & GitHub repositories",
+    props: { tab: "featured" },
+  },
+  {
+    id: "skills",
+    title: "SKILLS.exe",
+    icon: "chip",
+    size: { w: 860, h: 600 },
+    path: "skills",
+    desktop: { label: "SKILLS.exe" },
+    start: "programs",
+    blurb: "Embedded Systems, AI/ML, Software & Engineering capabilities",
+  },
+  {
+    id: "journey",
+    title: "JOURNEY.exe",
+    icon: "timeline",
+    size: { w: 800, h: 620 },
+    path: "journey",
+    desktop: { label: "JOURNEY.exe" },
+    start: "programs",
+    blurb: "Timeline of ECE, IEEE, IEDC, hackathons & R&D milestones",
+  },
+  {
+    id: "github",
+    title: "GITHUB.exe",
+    icon: "branch",
+    size: { w: 940, h: 650 },
+    path: "github",
+    desktop: { label: "GITHUB.exe" },
+    start: "main",
+    blurb: "Public GitHub API integration for @adwGlitch",
+  },
+  {
+    id: "resume",
+    title: "RESUME.exe",
+    icon: "doc",
+    size: { w: 840, h: 640 },
+    path: "resume",
+    desktop: { label: "RESUME.exe" },
+    start: "main",
+    blurb: "HTML résumé viewer and print support",
+  },
+  {
+    id: "contact",
+    title: "CONTACT.exe",
+    icon: "mail",
+    size: { w: 660, h: 560 },
+    path: "contact",
+    desktop: { label: "CONTACT.exe" },
+    start: "main",
+    blurb: "GitHub, LinkedIn, contact links & message composer",
+  },
+  {
+    id: "terminal",
+    title: "TERMINAL.exe",
+    icon: "terminal",
+    size: { w: 780, h: 520 },
+    path: "terminal",
+    desktop: { label: "TERMINAL.exe" },
+    start: "main",
+    blurb: "Interactive ADWAITH.OS shell — try help, neofetch, open",
+  },
+  {
+    id: "sysinfo",
+    title: "SYSTEM_INFO.exe",
+    icon: "computer",
+    size: { w: 680, h: 580 },
+    path: "system",
+    desktop: { label: "SYSTEM_INFO.exe" },
+    start: "programs",
+    blurb: "OS info, owner details, technologies, display & sound settings",
+  },
+  {
+    id: "settings",
+    title: "SETTINGS.exe",
+    icon: "gear",
+    size: { w: 880, h: 620 },
+    path: "settings",
+    start: "programs",
+    blurb: "Personalization, Wallpaper Studio, theme, display, sound, storage & accessibility",
+  },
+  {
+    id: "files",
+    title: "FILE.exe",
+    icon: "folder",
+    size: { w: 920, h: 600 },
+    path: "files",
+    start: "programs",
+    blurb: "Virtual filesystem explorer backed by IndexedDB",
+  },
+  {
+    id: "notes",
+    title: "NOTES.exe",
+    icon: "doc",
+    size: { w: 820, h: 580 },
+    path: "notes",
+    start: "programs",
+    blurb: "Markdown notes with debounced autosave & local persistence",
+  },
+  {
+    id: "calculator",
+    title: "CALCULATOR.exe",
+    icon: "chip",
+    size: { w: 420, h: 560 },
+    path: "calculator",
+    start: "programs",
+    blurb: "Standard & scientific calculator with safe expression parser",
+  },
+  {
+    id: "calendar",
+    title: "CALENDAR.exe",
+    icon: "timeline",
+    size: { w: 820, h: 560 },
+    path: "calendar",
+    start: "programs",
+    blurb: "Month view calendar with local event storage",
+  },
+  {
+    id: "taskmgr",
+    title: "TASKMGR.exe",
+    icon: "computer",
+    size: { w: 720, h: 480 },
+    path: "task-manager",
+    start: "programs",
+    blurb: "Manage running ADWAITH.OS windows (simulated estimates)",
+  },
+  {
+    id: "games",
+    title: "GAMES.exe",
+    icon: "game",
+    size: { w: 920, h: 640 },
+    path: "games",
+    start: "programs",
+    blurb: "Classic Games Center — Solitaire, Minesweeper, Chess, Snake, Tic-Tac-Toe & 2048",
+  },
+  {
+    id: "solitaire",
+    title: "SOLITAIRE.exe",
+    icon: "layers",
+    size: { w: 860, h: 620 },
+    path: "solitaire",
+    blurb: "Klondike Solitaire with draw-one / draw-three & undo",
+  },
+  {
+    id: "minesweeper",
+    title: "MINESWEEPER.exe",
+    icon: "gear",
+    size: { w: 760, h: 580 },
+    path: "minesweeper",
+    blurb: "Classic Minesweeper with Beginner, Intermediate & Expert boards",
+  },
+  {
+    id: "chess",
+    title: "CHESS.exe",
+    icon: "chip",
+    size: { w: 720, h: 520 },
+    path: "chess",
+    blurb: "Local two-player Chess powered by chess.js",
+  },
+  {
+    id: "tictactoe",
+    title: "TICTACTOE.exe",
+    icon: "folder",
+    size: { w: 420, h: 460 },
+    path: "tictactoe",
+    blurb: "Tic-Tac-Toe (2-Player or vs optimal minimax AI)",
+  },
+  {
+    id: "game2048",
+    title: "2048.exe",
+    icon: "rocket",
+    size: { w: 440, h: 560 },
+    path: "2048",
+    blurb: "Classic 4×4 tile-merging puzzle with undo & touch swipe",
+  },
+  {
+    id: "recycle",
+    title: "Recycle Bin",
+    icon: "bin",
+    size: { w: 580, h: 460 },
+    path: "recycle-bin",
+    desktop: { label: "Recycle Bin" },
+    blurb: "Deleted files, notes, and maybe something classified",
+  },
+  {
+    id: "stack",
+    title: "STACK.exe",
+    icon: "layers",
+    size: { w: 920, h: 620 },
+    path: "stack",
+    start: "programs",
+    blurb: "Interactive map connecting technologies and projects",
+  },
+  {
+    id: "howibuild",
+    title: "HOW_I_BUILD.exe",
+    icon: "gear",
+    size: { w: 760, h: 560 },
+    path: "how-i-build",
+    start: "programs",
+    blurb: "Hardware-to-AI engineering workflow",
+  },
+  // Hidden easter-egg apps: never listed in PUBLIC_PATHS or desktop
+  {
+    id: "hidden",
+    title: "ADWAITH_CORE.exe",
+    icon: "lock",
+    size: { w: 780, h: 580 },
+    path: "adwaith-core",
+    blurb: "Secret project unlocked: ADWAITH.OS internals & Lab Zero",
+  },
+  {
+    id: "snake",
+    title: "CHIP_SNAKE.exe",
+    icon: "game",
+    size: { w: 540, h: 590 },
+    path: "chip-snake",
+    blurb: "Hidden retro silicon signal-routing mini-game",
+  },
 ];
 
 export const appById = (id: string): AppMeta | undefined => APPS.find((a) => a.id === id);
 export const appByPath = (path: string): AppMeta | undefined => APPS.find((a) => a.path === path);
 
 export const DESKTOP_APPS = APPS.filter((a) => a.desktop);
-/** "hidden" is an easter egg: reachable by URL and by the Konami code / terminal, never listed. */
-export const PUBLIC_PATHS = APPS.filter((a) => a.id !== "hidden").map((a) => a.path);
+
+/** Hidden easter eggs are omitted from public navigation & sitemap. */
+export const HIDDEN_APP_IDS = new Set(["hidden", "snake"]);
+export const PUBLIC_PATHS = APPS.filter((a) => !HIDDEN_APP_IDS.has(a.id)).map((a) => a.path);
 
 export function appSpec(id: string, propsOverride?: Record<string, unknown>): OpenSpec | null {
   const a = appById(id);
@@ -61,12 +292,7 @@ export function appSpec(id: string, propsOverride?: Record<string, unknown>): Op
   };
 }
 
-export const projectIcon = (p: Project): string => {
-  if (p.status === "HARDWARE") return "chip";
-  if (p.tags.includes("computer-vision")) return "computer";
-  if (p.tags.includes("agents")) return "rocket";
-  return "folder";
-};
+export const projectIcon = (p: Project): string => p.thumbnail.icon || "folder";
 
 export function projectSpec(slug: string): OpenSpec | null {
   const p = projectBySlug(slug);
@@ -76,27 +302,13 @@ export function projectSpec(slug: string): OpenSpec | null {
     appId: "project",
     title: p.exe,
     icon: projectIcon(p),
-    size: { w: 920, h: 660 },
+    size: { w: 940, h: 670 },
     props: { slug: p.slug },
   };
 }
 
-export function demoSpec(slug: string): OpenSpec | null {
-  const p = demoSubject(slug);
-  if (!p) return null;
-  return {
-    id: `demo:${p.slug}`,
-    appId: "demo",
-    title: `${p.exe} — ${p.demo.kind === "embed" ? "running" : "preview"}`,
-    icon: "run",
-    size: { w: 1000, h: 700 },
-    props: { slug: p.slug },
-  };
-}
-
-/** Resolve any "open this" request (terminal `open about`, deep links, buttons) into a window spec. */
+/** Resolve any "open this" request (terminal, deep links, buttons) into a window spec. */
 export function resolveSpec(target: string): OpenSpec | null {
   if (target.startsWith("project:")) return projectSpec(target.slice(8));
-  if (target.startsWith("demo:")) return demoSpec(target.slice(5));
   return appSpec(target);
 }

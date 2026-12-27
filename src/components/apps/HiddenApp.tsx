@@ -1,68 +1,58 @@
 "use client";
 
 import buildInfo from "@/data/build-info.json";
-import { githubRepoUrl } from "@/lib/site";
+import { githubRepoUrl, osName, osVersion } from "@/lib/site";
+import { useWm } from "@/components/os/WindowManager";
 import { ArchitectureDiagram } from "@/components/diagrams/ArchitectureDiagram";
 import { ExtLink, StatusPill, Tag } from "@/components/ui";
 import { Pane, SectionTitle } from "./common";
 
-const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Vitest", "Playwright", "axe-core"];
+const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Web Audio API", "Vitest", "Playwright", "axe-core"];
 
-/** The hidden project: this website. Unlocked by the Konami code, the Recycle Bin, or /dhirajos. */
+/** Hidden application & secret meta-project unlocked via Konami code, Recycle Bin, or /adwaith-core. */
 export function HiddenApp() {
+  const { open } = useWm();
+
   return (
-    <Pane label="DhirajOS.exe — hidden project">
-      <p className="label-px !mb-1">Secret unlocked</p>
-      <h1 className="!mt-0">DhirajOS.exe</h1>
+    <Pane label="ADWAITH_CORE.exe — hidden project">
+      <p className="label-px !mb-1">Secret Project Unlocked</p>
+      <h1 className="!mt-0">ADWAITH_CORE.exe</h1>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill status="LIVE" />
-        <span className="pill" data-kind="ai" title="Built with an AI coding assistant">
-          AI-ASSISTED
+        <span className="pill" data-status="EXPERIMENTAL">
+          EASTER EGG · PROJECT ZERO
         </span>
       </div>
 
       <p className="text-[16px]">
-        You&apos;re inside it. DhirajOS is this portfolio: a small window manager written from scratch (no UI kit, no animation library) with a
-        data-driven project system behind it. The interface is retro on purpose; the engineering underneath is meant to be ordinary, typed and tested.
+        You discovered the hidden system kernel behind <b>{osName}</b> v{osVersion}. Rather than a static webpage, this
+        portfolio itself is engineered as an interactive Windows 95/98-inspired personal computer: pure window-manager
+        state reducer, lazy-loaded applications, WebAudio synthesized feedback, and live GitHub API telemetry.
       </p>
 
-      <SectionTitle>How it&apos;s built</SectionTitle>
-      <ul>
-        <li>
-          <b>Window manager:</b> a pure reducer (open, focus, minimize, maximize, move, resize, taskbar) with its own unit tests, and a provider that
-          splits state and actions so dragging one window never re-renders another&apos;s content.
-        </li>
-        <li>
-          <b>Apps are code-split:</b> every window is a lazily loaded component; nothing downloads until you open it, and embedded applications load
-          only when their window opens.
-        </li>
-        <li>
-          <b>One source of truth:</b> projects, skills, stack links and the journey come from typed data; tests fail if a status says LIVE without a
-          working URL, or a skill cites a project that doesn&apos;t exist.
-        </li>
-        <li>
-          <b>Honest by construction:</b> GitHub counts come from an API snapshot at build time, with a live refresh that falls back gracefully when
-          rate-limited.
-        </li>
-        <li>
-          <b>Phone layout:</b> windows become full-screen panels, the desktop becomes an app launcher, and the taskbar becomes a bottom bar.
-        </li>
-      </ul>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => open("snake")}>
+          Launch Hidden Mini-Game (CHIP_SNAKE.exe)
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => open("sysinfo")}>
+          Open SYSTEM_INFO.exe
+        </button>
+      </div>
 
-      <SectionTitle>Architecture</SectionTitle>
+      <SectionTitle>Secret Project Architecture</SectionTitle>
       <div className="bevel-in !shadow-none border border-[var(--c-rule)] bg-[var(--c-paper-2)] p-3">
         <ArchitectureDiagram
-          label="DhirajOS architecture"
+          label="ADWAITH.OS internal architecture"
           rows={[
-            ["Typed data | projects · skills · stack · journey · GitHub snapshot"],
-            ["Window manager | reducer + provider", "Shell | desktop · taskbar · Start menu · boot"],
-            ["Lazy apps | about · projects · terminal · github · stack · resume …"],
-            ["Next.js App Router | static pages, deep links, sitemap, metadata"],
+            ["Typed Data Core | profile · projects · skills · journey · @adwGlitch snapshot"],
+            ["Window Manager | pure reducer + z-index stack", "Desktop Shell | icons · context menu · notifications · boot"],
+            ["Lazy Applications | WELCOME · PROJECTS · TERMINAL · GITHUB · CHIP_SNAKE"],
+            ["Next.js 16 App Router | static deep links · SEO · mobile app launcher"],
           ]}
         />
       </div>
 
-      <SectionTitle>Measured at build time</SectionTitle>
+      <SectionTitle>Measured Build Telemetry</SectionTitle>
       <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[14px]">
         <dt className="font-semibold">Source</dt>
         <dd className="m-0">
@@ -79,7 +69,7 @@ export function HiddenApp() {
         </dd>
       </dl>
 
-      <SectionTitle>Stack</SectionTitle>
+      <SectionTitle>Technologies</SectionTitle>
       <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" style={{ maxWidth: "none" }}>
         {STACK.map((s) => (
           <li key={s}>
@@ -88,15 +78,9 @@ export function HiddenApp() {
         ))}
       </ul>
 
-      <SectionTitle>Development note</SectionTitle>
-      <p className="!mt-0">
-        Built with Claude Code as an AI pair-programmer, from my brief: the design direction, the honesty rules (no invented claims, labelled AI
-        assistance, statuses only from tested deployments) and the content decisions are mine; the implementation was produced in collaboration and
-        verified by running the tests, the production build and the site itself.
-      </p>
-      <p>
+      <p className="mt-5">
         <ExtLink href={githubRepoUrl} variant="button">
-          Source on GitHub
+          Visit @adwGlitch on GitHub
         </ExtLink>
       </p>
     </Pane>

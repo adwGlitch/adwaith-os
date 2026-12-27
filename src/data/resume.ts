@@ -1,75 +1,105 @@
 import { profile } from "./profile";
 
 /**
- * The résumé content. It is generated from the same verified facts as the rest of the
- * site and from the owner's own résumé; nothing is added that the repositories or the
- * owner's résumé do not support. Phone number and street address are intentionally left out.
+ * Résumé data generated from verified owner identity and project facts.
+ * No fabricated grades, graduation years, work history, phone numbers, or awards.
  */
 export const resume = {
   name: profile.name,
-  headline: `${profile.role} · B.Tech Computer Science, 2027`,
+  headline: "Electronics & Communication Engineering Student · AI, Embedded Systems & Intelligent Hardware",
   contact: [
-    profile.location,
-    profile.email,
+    profile.institution,
     `github.com/${profile.github.user}`,
-    "linkedin.com/in/venkata-dhiraj-reddy-uppada-277bb828a",
+    "LinkedIn (pending profile link)",
+    "Email pending verification",
   ],
+  /**
+   * Set to e.g. "/Adwaith_Krishna_S_Resume.pdf" once a genuine verified PDF exists in /public.
+   * Keep null until a genuine PDF is configured so no broken or fabricated download is served.
+   */
+  pdfPath: null as string | null,
   summary:
-    "Computer Science undergraduate with hands-on experience building AI/ML and LLM-based applications in Python. Interested in AI engineering, software development and data/ML roles focused on building practical applications: agents that cite evidence, retrieval-based assistants, computer vision and backend systems.",
+    "Electronics and Communication Engineering student at College of Engineering Kidangoor building intelligent systems at the intersection of embedded electronics, IoT telemetry, AI/ML models, signal processing, and modern web software. Active technology builder and student leader across VAZA, IEEE SB CEK, and IEDC CEK.",
   education: [
-    { title: "B.Tech, Computer Science & Engineering", place: "Vidya Jyothi Institute of Technology, Hyderabad", years: "2023 – 2027" },
-    { title: "Intermediate (MPC)", place: "Resonance Junior College, Hyderabad", years: "2021 – 2023" },
+    {
+      title: "B.Tech in Electronics and Communication Engineering",
+      place: "College of Engineering Kidangoor",
+      years: "Undergraduate (dates configurable)",
+    },
+  ],
+  leadership: [
+    {
+      role: "IEDC IPR & Research Lead",
+      org: "IEDC College of Engineering Kidangoor",
+      detail: "Supporting student research, innovation mentoring, and intellectual property awareness.",
+    },
+    {
+      role: "IEEE IAS Vice Chair",
+      org: "IEEE Student Branch, College of Engineering Kidangoor",
+      detail: "Co-leading IEEE Industry Applications Society chapter initiatives and technical events.",
+    },
+    {
+      role: "Member / Builder",
+      org: "VAZA",
+      detail: "Collaborative prototyping across IoT hardware, telemetry dashboards, and AI systems.",
+    },
   ],
   skills: [
-    { label: "Languages", items: "Python, Java, SQL, C" },
-    { label: "AI / ML", items: "Machine learning, NLP, RAG, AI agents, computer vision, scikit-learn, LangChain, Ollama, OpenCV" },
-    { label: "Backend", items: "FastAPI, Django, SQLAlchemy, REST API design" },
-    { label: "Frontend", items: "Streamlit" },
-    { label: "Data", items: "PostgreSQL, MySQL, SQLite, ChromaDB, pandas, NumPy" },
-    { label: "Tools", items: "Git & GitHub, Docker, Playwright, pytest, Claude Code (AI-assisted development)" },
+    { label: "Embedded Systems", items: "ESP32, Arduino, Sensors, IoT, Electronics" },
+    { label: "AI / ML", items: "Python, PyTorch, Transformers, Hugging Face, Computer Vision" },
+    { label: "Software", items: "Python, JavaScript, TypeScript, React, Next.js" },
+    { label: "Engineering", items: "Signal Processing, Control Systems, Circuit Design, MATLAB/Simulink" },
   ],
   projects: [
     {
-      name: "Verascope — AI repository intelligence & debugging platform",
-      meta: "FastAPI · PostgreSQL · ChromaDB · React · Docker · Ollama · AI-assisted (vibe-coded with Claude)",
+      name: "AgriGuard — AI-Powered Animal Health Monitoring Wearable",
+      meta: "ESP32 · Arduino · Sensors · IoT · Python · AI/ML · In Development",
       bullets: [
-        "Answers questions about a codebase with cited snippets; a debugging agent must report an evidence status or “insufficient evidence”.",
-        "Fixes are tested in an isolated Docker sandbox and need human approval before any branch or PR; docs/VERIFICATION.md logs four test passes against real repositories.",
+        "Wearable livestock telemetry architecture combining physiological, motion, and environmental sensors on microcontroller nodes.",
+        "Designed for continuous anomaly monitoring and early caretaker alerting.",
       ],
     },
     {
-      name: "ScoutLens — opportunity-investigation agent",
-      meta: "Python · Streamlit · Pydantic · SerpApi · SQLite · SerpApi India Hackathon 2026 · built with Claude Code",
+      name: "FlowRoute — AI-Assisted Travel Planning & Route Optimisation",
+      meta: "Next.js · React · TypeScript · Leaflet · OSRM · Open-Meteo · github.com/adwGlitch/FlowRoute",
       bullets: [
-        "Investigates a job or internship with Google Search, Jobs and News results; every finding must cite retrieved evidence (“NO SOURCE = NO FACT”).",
-        "592 automated tests pass without network access; live-checked against two real listings.",
+        "Combines live maps, geocoding, routing, and weather intelligence with deterministic multi-factor scoring.",
+        "Generates transparent AI explanations detailing why a journey option is recommended.",
       ],
     },
     {
-      name: "SCARFLOW — supplier corrective-action (SCAR / 8D) workflow",
-      meta: "Next.js 16 · TypeScript · Supabase (Postgres + RLS) · Inngest · Playwright · built with Claude Code",
+      name: "DermaAI — Preliminary Dermoscopic Image Classifier",
+      meta: "Python · PyTorch · Computer Vision · FastAPI · Next.js 16 · Prototype (github.com/adwGlitch/skin-care)",
       bullets: [
-        "Multi-tenant SaaS: hashed magic-link supplier portal without accounts, audit rules enforced by database triggers, daily deadline sweep.",
-        "Playwright suite covering the full workflow on desktop and mobile plus direct-API security attacks.",
+        "Connects a Next.js 16 upload workflow to a FastAPI service running PyTorch visual classification.",
+        "Framed strictly as an educational preliminary dermoscopic classifier rather than clinical diagnosis.",
       ],
     },
     {
-      name: "SmartRide AI — two-wheeler rider-safety assistant (team of four)",
-      meta: "Python · Raspberry Pi · YOLOv8 · MediaPipe · OpenCV · MPU6050",
+      name: "FMCW Radar Laboratory — 77 GHz Radar DSP Simulation",
+      meta: "Python · NumPy · SciPy · Streamlit · Pytest · Local Research Workbench (github.com/adwGlitch/dsp_project)",
       bullets: [
-        "Implemented YOLOv8 object/helmet detection and MediaPipe hand tracking for real-time monitoring.",
-        "Integrated MPU6050 motion sensing to trigger safety alerts through the camera–sensor pipeline.",
+        "Models 77 GHz automotive FMCW chirps, 2D Range-Doppler FFT processing, and 2D CA-CFAR target detection.",
+        "Includes Monte-Carlo SNR sweeps and 12 automated pytest verification checks.",
       ],
     },
     {
-      name: "Fake News Predictor",
-      meta: "Python · scikit-learn · TF-IDF · Streamlit",
+      name: "ANCHOR — Phone-First GPS Spoofing Detection & Digital Trust",
+      meta: "GNSS Observables · IMU Sensor Fusion · Signal Processing · Concept",
       bullets: [
-        "Text classifier (TF-IDF + logistic regression) trained on an Indian fake-news dataset of 3,729 labelled articles.",
-        "Streamlit app that downloads an article from its URL and returns a FAKE/REAL label with a confidence score.",
+        "Concept architecture cross-checking GNSS metrics against smartphone inertial and barometric sensors.",
+        "Computes interpretable digital location-trust scores without specialized RF hardware.",
+      ],
+    },
+    {
+      name: "GALEA-X — Smart Helmet Concept",
+      meta: "ESP32 · Embedded C/C++ · IMU / Impact Sensing · BLE · Concept",
+      bullets: [
+        "Smart two-wheeler helmet concept integrating impact detection, wear checks, and BLE companion alerts.",
+        "Designed around low-power edge filtering and false-alarm cancellation windows.",
       ],
     },
   ],
-  openSource: "GirlScript Summer of Code 2026 — selected as a contributor for the AI Agent Track and Open Source Track.",
-  note: "Generated from the same data as the portfolio at dhiraj-os. Phone number omitted on purpose — please use email.",
+  note:
+    "Generated from ADWAITH.OS verified profile data. Missing dates, employment history, and personal phone/email are intentionally omitted or marked pending verification.",
 };

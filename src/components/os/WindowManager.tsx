@@ -11,8 +11,10 @@ import {
   type ReactNode,
 } from "react";
 import { activeId as selectActive, initialState, wmReducer } from "@/lib/wm/reducer";
+import type { SnapZone } from "@/lib/contracts/os";
 import type { Rect, WmState } from "@/lib/wm/types";
 import { resolveSpec } from "@/lib/apps-meta";
+import { PREF_KEYS, readPref, writePref } from "@/lib/prefs";
 import { playSound } from "@/lib/sound";
 
 export const MOBILE_MAX = 767;
@@ -26,6 +28,8 @@ interface WmActions {
   minimizeAll: () => void;
   restore: (id: string) => void;
   toggleMax: (id: string) => void;
+  snap: (id: string, zone: SnapZone) => void;
+  cycleFocus: (direction?: 1 | -1) => void;
   focus: (id: string) => void;
   move: (id: string, x: number, y: number) => void;
   resize: (id: string, rect: Rect) => void;
@@ -82,6 +86,16 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     if (props) spec.props = { ...spec.props, ...props };
     const already = !!stateRef.current.windows[spec.id];
     dispatch({ type: "open", spec });
+    if (!target.startsWith("project:")) {
+      try {
+        const raw = readPref(PREF_KEYS.recentApps, "[]");
+        const list = JSON.parse(raw) as string[];
+        const next = [spec.id, ...(Array.isArray(list) ? list : []).filter((x) => x !== spec.id)].slice(0, 6);
+        writePref(PREF_KEYS.recentApps, JSON.stringify(next));
+      } catch {
+        /* ignore malformed prefs */
+      }
+    }
     playSound(already ? "click" : "open");
     return true;
   }, []);
@@ -98,6 +112,8 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       minimizeAll: () => dispatch({ type: "minimizeAll" }),
       restore: (id) => dispatch({ type: "restore", id }),
       toggleMax: (id) => dispatch({ type: "toggleMax", id }),
+      snap: (id, zone) => dispatch({ type: "snap", id, zone }),
+      cycleFocus: (direction) => dispatch({ type: "cycleFocus", direction }),
       focus: (id) => dispatch({ type: "focus", id }),
       move: (id, x, y) => dispatch({ type: "move", id, x, y }),
       resize: (id, rect) => dispatch({ type: "resize", id, rect }),

@@ -3,20 +3,64 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Tiny localStorage-backed preference store. Every read/write is guarded:
- * storage can be blocked (private windows, cleared site data) and the UI must
- * still work with defaults.
+ * Tiny localStorage-backed preference store. Every read/write is guarded so
+ * storage restrictions (e.g. private browsing) fall back cleanly to in-memory defaults.
  */
-const PREFIX = "dhirajos:";
+const PREFIX = "adwaithos:";
 const listeners = new Set<() => void>();
 
 export const PREF_KEYS = {
-  booted: "booted", // "1" once the boot sequence has been shown/skipped
-  sound: "sound", // "1" | "0"   (default off)
-  crt: "crt", // "on" | "off" (default on)
-  tip: "tip", // "1" once the welcome tip was dismissed
-  wallpaper: "wallpaper", // "dusk" | "teal" | "blueprint" (default dusk)
+  booted: "booted", // legacy key kept cleanly; session power lives in sessionStorage
+  sound: "sound", // "1" | "0" (muted by default until user enables or unmutes)
+  crt: "crt", // "on" | "off" (subtle retro scanlines, default on)
+  tips: "tips", // "1" | "0" (occasional desktop notifications, default on)
+  wallpaper: "wallpaper", // "silicon" | "slate" | "schematic" | "horizon"
+  snakeBest: "snakeBest", // numeric string high score for CHIP_SNAKE.exe
+  recentApps: "recentApps", // JSON string array of recently opened app ids
+  desktopIconSize: "desktopIconSize", // "sm" | "md" | "lg"
+  desktopPositions: "desktopPositions", // JSON map of appId -> { col, row }
+  desktopShortcuts: "desktopShortcuts", // JSON array of user-created desktop folders/shortcuts
 } as const;
+
+export const SESSION_POWER_KEY = "adwaithos:power";
+
+export function isPageReload(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const nav = performance.getEntriesByType("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    if (nav) return nav.type === "reload";
+  } catch {
+    /* ignore */
+  }
+  return false;
+}
+
+export function isSessionPoweredOn(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(SESSION_POWER_KEY) === "running";
+  } catch {
+    return false;
+  }
+}
+
+export function setSessionPoweredOn(on: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (on) window.sessionStorage.setItem(SESSION_POWER_KEY, "running");
+    else window.sessionStorage.removeItem(SESSION_POWER_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+  try {
+    if (on) document.documentElement.dataset.power = "running";
+    else delete document.documentElement.dataset.power;
+  } catch {
+    /* ignore */
+  }
+}
 
 type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];
 
@@ -38,7 +82,6 @@ export function writePref(key: PrefKey, value: string): void {
   listeners.forEach((l) => l());
 }
 
-// in-memory mirror so toggles still work when storage throws
 const memory = new Map<string, string>();
 
 function snapshot(key: PrefKey, fallback: string): string {

@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes src/data/build-info.json with facts about this very codebase (file/line/test
- * counts, build time, commit). Used by System Info and the hidden DhirajOS.exe project,
- * so the numbers shown there are measured, never typed in.
+ * Writes src/data/build-info.json with facts about this codebase (file/line/test
+ * counts, build time, commit). Used by SYSTEM_INFO.exe and the hidden ADWAITH_CORE.exe.
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { execSync } from "node:child_process";

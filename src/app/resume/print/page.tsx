@@ -15,7 +15,7 @@ export default function ResumePrintPage() {
         <Link href="/" className="underline">
           ← Back to the portfolio
         </Link>
-        <span className="text-neutral-500">Use your browser&apos;s Print → Save as PDF, or download the PDF from Resume.exe.</span>
+        <span className="text-neutral-500">Use your browser&apos;s Print → Save as PDF from this view or RESUME.exe.</span>
       </nav>
       <ResumeView print />
       <style>{`@page { size: A4; margin: 12mm; } @media print { body { background: #fff !important; } }`}</style>

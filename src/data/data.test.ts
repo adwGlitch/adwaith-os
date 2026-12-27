@@ -1,142 +1,233 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { otherProjects, projects } from "./projects";
+import { PROJECT_FOLDERS, featuredProjects, projects, visibleProjects } from "./projects";
 import { skillGroups } from "./skills";
 import { stackTree } from "./stack";
 import { profile } from "./profile";
+import { resume } from "./resume";
 import { githubSnapshot } from "@/lib/github-stats";
 
-const allSlugs = new Set([...projects.map((p) => p.slug), ...otherProjects.map((o) => o.slug)]);
+const allSlugs = new Set(projects.map((p) => p.slug));
 const repoNames = new Set(githubSnapshot.repos.map((r) => r.name));
 
-describe("project data integrity (no fabricated or dangling claims)", () => {
-  it("slugs are unique", () => {
-    const slugs = [...projects.map((p) => p.slug), ...otherProjects.map((o) => o.slug)];
+const REQUIRED_AUDIT_REPOS = [
+  "democalc2",
+  "Location-mapping",
+  "finance-app",
+  "Electra",
+  "convertpro",
+  "port",
+  "track",
+  "EduCircuit",
+  "Nexus_ai",
+  "game.o",
+  "smartiotcollar",
+  "Reminder",
+  "backend",
+  "password-strength-analyzer",
+  "vulnerability-scanner",
+  "phishing-email-detector",
+  "secure-login-system",
+  "Quiz",
+  "Reminderr",
+  "JARVIS-AI-Assistant",
+  "farmguardai",
+  "health",
+  "FUTURE_PE_01",
+  "FUTURE_PE_02",
+  "FUTURE_PE_03",
+  "tinker",
+  "FlowRoute",
+  "codexxx",
+  "nightline",
+  "adwGlitch",
+  "vlsi_watertank",
+  "aiagent",
+  "Agent_Tester",
+  "Pushup_Game",
+  "skin-care",
+  "bio_ele",
+  "ayurveda",
+  "dsp_project",
+  "register_web",
+  "birthday",
+  "Fitness",
+  "FitCare",
+  "silent-lip-reader",
+  "cattle-health",
+];
+
+const VERIFIED_DEMO_URLS = new Set([
+  "https://flow-route.vercel.app",
+  "https://electra-sigma.vercel.app",
+  "https://finance-app-ochre-rho.vercel.app",
+  "https://health-detection-gamma.vercel.app",
+  "https://remindsync.vercel.app",
+  "https://vlsi-watertank.vercel.app",
+  "https://fitcare-gym.vercel.app",
+]);
+
+describe("ADWAITH.OS project catalog integrity", () => {
+  it("slugs and repository names contain zero duplicates", () => {
+    const slugs = projects.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
+
+    const nonNullRepos = projects.map((p) => p.repo).filter((r): r is string => Boolean(r));
+    expect(new Set(nonNullRepos).size).toBe(nonNullRepos.length);
   });
 
-  it("every referenced repo really exists in the GitHub snapshot", () => {
-    for (const p of projects) if (p.repo) expect(repoNames, p.slug).toContain(p.repo);
-    for (const o of otherProjects) expect(repoNames, o.slug).toContain(o.repo);
+  it("defines all 8 required Project Explorer desktop folders", () => {
+    expect(PROJECT_FOLDERS.map((f) => f.label)).toEqual([
+      "Featured Builds",
+      "AI & Intelligent Systems",
+      "Embedded Systems & IoT",
+      "Research & Signal Processing",
+      "Software & SaaS",
+      "Collaborations & Events",
+      "Games & Creative Experiments",
+      "Learning Archive",
+    ]);
   });
 
-  it("LIVE and DEMO statuses are only used with a working embed URL", () => {
+  it("prioritizes the exact 8 requested featured projects", () => {
+    expect(featuredProjects.map((p) => p.repo)).toEqual([
+      "Agent_Tester",
+      "FlowRoute",
+      "skin-care",
+      "dsp_project",
+      "bio_ele",
+      "Fitness",
+      "silent-lip-reader",
+      "cattle-health",
+    ]);
+  });
+
+  it("includes every audited repository without omissions", () => {
+    const catalogRepos = new Set(projects.map((p) => p.repo).filter(Boolean));
+    for (const r of REQUIRED_AUDIT_REPOS) {
+      expect(catalogRepos, `Missing audited repo: ${r}`).toContain(r);
+    }
+  });
+
+  it("enforces attribution, accuracy, empty-repo, and live-URL safeguards", () => {
+    const byRepo = new Map(projects.filter((p) => p.repo).map((p) => [p.repo!, p]));
+
+    expect(byRepo.get("FitCare")?.status).toBe("FORK");
+    expect(byRepo.get("FitCare")?.attribution?.label).toContain("Kesicode/FitCare");
+
+    expect(byRepo.get("Reminder")?.status).toBe("NEEDS REVIEW");
+    expect(byRepo.get("Reminder")?.attribution?.detail).toContain("MedTimer");
+
+    expect(byRepo.get("track")?.status).toBe("NEEDS REVIEW");
+    expect(byRepo.get("track")?.attribution?.detail).toContain("RuView");
+
+    expect(byRepo.get("Pushup_Game")?.name).toContain("Rise of the Repborn");
+
+    expect(byRepo.get("silent-lip-reader")?.attribution?.detail).toContain("tejas2106/LipReader");
+
+    expect(byRepo.get("skin-care")?.name).toBe("DermaAI");
+    expect(byRepo.get("skin-care")?.attribution?.detail).toContain("preliminary dermoscopic-image classifier");
+    expect(byRepo.get("skin-care")?.attribution?.detail).toContain("NOT");
+
+    for (const pe of ["FUTURE_PE_01", "FUTURE_PE_02", "FUTURE_PE_03"]) {
+      expect(byRepo.get(pe)?.category).toBe("collaborations-events");
+      expect(byRepo.get(pe)?.attribution?.kind).toBe("internship");
+    }
+
+    for (const ev of ["Electra", "Quiz", "register_web"]) {
+      expect(byRepo.get(ev)?.category).toBe("collaborations-events");
+    }
+    expect(byRepo.get("Quiz")?.status).toBe("NEEDS REVIEW");
+
+    // Empty repos hidden by default
+    expect(byRepo.get("codexxx")?.isEmptyRepo).toBe(true);
+    expect(byRepo.get("morse-api")?.isEmptyRepo).toBe(true);
+    expect(visibleProjects.some((p) => p.repo === "codexxx" || p.repo === "morse-api")).toBe(false);
+
+    // Every LIVE status & demoUrl strictly verified
     for (const p of projects) {
-      if (p.status === "LIVE" || p.status === "DEMO") {
-        expect(p.demo.kind, `${p.slug} claims ${p.status}`).toBe("embed");
-        expect(p.demo.url, `${p.slug} needs a URL`).toMatch(/^(https:\/\/|\/demos\/)/);
+      if (p.demoUrl) {
+        expect(VERIFIED_DEMO_URLS, `${p.slug} demoUrl`).toContain(p.demoUrl);
+      }
+      if (p.status === "LIVE") {
+        expect(p.demoUrl, `${p.slug} LIVE requires verified demoUrl`).toBeTruthy();
       }
     }
   });
 
-  it("DEMO on a smaller repository needs an embed demo, and an embed demo needs DEMO", () => {
-    for (const o of otherProjects) {
-      if (o.status === "DEMO") {
-        expect(o.demo?.kind, `${o.slug} claims DEMO`).toBe("embed");
-        expect(o.demo?.url, `${o.slug} needs a URL`).toMatch(/^(https:\/\/|\/demos\/)/);
-        expect(o.exe, `${o.slug} needs a window title`).toBeTruthy();
-      }
-      if (o.demo?.kind === "embed") expect(o.status, `${o.slug} has a demo`).toBe("DEMO");
-    }
-  });
-
-  it("self-hosted demos (/demos/…) point at a bundle that exists in public/", () => {
-    const withDemo = [...projects.map((p) => ({ slug: p.slug, url: p.demo.url })), ...otherProjects.map((o) => ({ slug: o.slug, url: o.demo?.url }))];
-    for (const { slug, url } of withDemo)
-      if (url?.startsWith("/demos/")) {
-        const file = resolve(process.cwd(), "public", url.replace(/^\//, ""));
-        expect(existsSync(file), `${slug}: ${url}`).toBe(true);
-        expect(existsSync(resolve(file, "..", "app")), `${slug}: app files`).toBe(true);
-      }
-  });
-
-  it("every demo window has a distinct bundle", () => {
-    const urls = [...projects.map((p) => p.demo.url), ...otherProjects.map((o) => o.demo?.url)].filter(Boolean);
-    expect(new Set(urls).size).toBe(urls.length);
-  });
-
-  it("AI-assisted is exactly ScoutLens, SCARFLOW and Verascope (the owner's account); everything else is hand-built", () => {
-    const ai = projects.filter((p) => p.development === "ai-assisted").map((p) => p.slug).sort();
-    expect(ai).toEqual(["scarflow", "scoutlens", "verascope"]);
-    for (const p of projects.filter((x) => x.development === "hand-built")) expect(p.devNote, p.slug).toMatch(/LLM/);
-    expect(projects.some((p) => p.development === "unconfirmed")).toBe(false);
-  });
-
-  it("frontend skills are limited to what the owner says they know (Streamlit)", () => {
-    const names = skillGroups.flatMap((g) => g.skills.map((s) => s.name)).join(" | ");
-    expect(names).not.toMatch(/React|Next\.js|TypeScript|Tailwind|JavaScript|HTML|CSS/);
-    expect(skillGroups.find((g) => g.group === "Frontend")?.skills.map((s) => s.name)).toEqual(["Streamlit"]);
-  });
-
-  it("embedded demos never point at localhost", () => {
-    for (const p of projects) if (p.demo.url) expect(p.demo.url).not.toMatch(/localhost|127\.0\.0\.1/);
-  });
-
-  it("AI-assisted is only asserted with a stated reason", () => {
-    for (const p of projects) if (p.development === "ai-assisted") expect(p.devNote.length, p.slug).toBeGreaterThan(30);
-  });
-
-  it("unconfirmed projects never claim manual authorship", () => {
-    for (const p of projects.filter((x) => x.development === "unconfirmed")) {
-      const all = JSON.stringify(p).toLowerCase();
-      expect(all, p.slug).not.toMatch(/100% (coded|written|built)|hand-?written|wrote every line|entirely by me/);
-    }
-  });
-
-  it("every project has the sections the brief requires", () => {
+  it("every accessible public GitHub repo exists in the verified adwGlitch snapshot", () => {
     for (const p of projects) {
-      expect(p.overview.length, p.slug).toBeGreaterThan(60);
-      expect(p.stack.length, p.slug).toBeGreaterThan(0);
-      expect(p.verification.length, p.slug).toBeGreaterThan(10);
-      expect(p.demo.note.length, p.slug).toBeGreaterThan(10);
-    }
-    for (const p of projects.filter((x) => x.featured)) {
-      expect(p.problem && p.solution && p.features?.length && p.howItWorks?.length && p.architecture?.length, p.slug).toBeTruthy();
-      expect(p.contribution, p.slug).toBeTruthy();
+      if (p.repo && p.repoAccessible) expect(repoNames, p.slug).toContain(p.repo);
     }
   });
 
-  it("every screenshot file exists and has alt text and, where it came from a real run, a caption", () => {
-    for (const p of projects)
+  it("every project has overview, problem, architecture, stack, contribution, status, and placeholders", () => {
+    for (const p of projects) {
+      expect(p.overview.length, `${p.slug} overview`).toBeGreaterThan(30);
+      expect(p.problem.length, `${p.slug} problem`).toBeGreaterThan(15);
+      expect(p.architecture.length, `${p.slug} architecture`).toBeGreaterThan(0);
+      expect(p.stack.length, `${p.slug} stack`).toBeGreaterThan(0);
+      expect(p.contribution.length, `${p.slug} contribution`).toBeGreaterThan(15);
+      expect(p.statusSummary.length, `${p.slug} statusSummary`).toBeGreaterThan(10);
+      expect(p.repoPlaceholder.length, `${p.slug} repoPlaceholder`).toBeGreaterThan(10);
+      expect(p.screenshotsPlaceholder.length, `${p.slug} screenshotsPlaceholder`).toBeGreaterThan(10);
+    }
+  });
+
+  it("every screenshot file referenced (if any) exists and has alt text", () => {
+    for (const p of projects) {
       for (const s of p.screenshots ?? []) {
         expect(existsSync(resolve(process.cwd(), "public", s.src.replace(/^\//, ""))), `${p.slug}: ${s.src}`).toBe(true);
         expect(s.alt.length, `${p.slug}: ${s.src} alt`).toBeGreaterThan(15);
       }
-  });
-
-  it("4–6 featured projects", () => {
-    const n = projects.filter((p) => p.featured).length;
-    expect(n).toBeGreaterThanOrEqual(4);
-    expect(n).toBeLessThanOrEqual(6);
-  });
-
-  it("architecture rows are non-empty", () => {
-    for (const p of projects) for (const row of p.architecture ?? []) expect(row.length, p.slug).toBeGreaterThan(0);
+    }
   });
 });
 
-describe("skills and stack reference real projects", () => {
+describe("skills and stack integrity", () => {
+  it("contains the four required skill categories", () => {
+    expect(skillGroups.map((g) => g.group)).toEqual([
+      "Embedded Systems",
+      "AI / ML",
+      "Software",
+      "Engineering",
+    ]);
+  });
+
   it("skill evidence slugs all exist", () => {
-    for (const g of skillGroups) for (const s of g.skills) for (const e of s.evidence) expect(allSlugs, `${s.name} → ${e}`).toContain(e);
-  });
-  it("'used' skills have evidence and 'familiar' ones do not pretend to", () => {
-    for (const g of skillGroups)
+    for (const g of skillGroups) {
       for (const s of g.skills) {
-        if (s.level === "used") expect(s.evidence.length, s.name).toBeGreaterThan(0);
-        else expect(s.evidence.length, s.name).toBe(0);
+        for (const e of s.evidence) {
+          expect(allSlugs, `${s.name} -> ${e}`).toContain(e);
+        }
       }
+    }
   });
+
   it("stack leaves only reference existing projects", () => {
-    for (const b of stackTree) for (const l of b.leaves) for (const s of l.projects) expect(allSlugs, `${l.name} → ${s}`).toContain(s);
+    for (const b of stackTree) {
+      for (const l of b.leaves) {
+        for (const s of l.projects) {
+          expect(allSlugs, `${l.name} -> ${s}`).toContain(s);
+        }
+      }
+    }
   });
 });
 
-describe("profile", () => {
-  it("uses the portfolio contact email, not any account email", () => {
-    expect(profile.email).toBe("iamdhirajreddy@gmail.com");
+describe("profile and privacy safeguards", () => {
+  it("uses Adwaith Krishna S identity and @adwGlitch GitHub", () => {
+    expect(profile.name).toBe("Adwaith Krishna S");
+    expect(profile.github.user).toBe("adwGlitch");
+    expect(profile.github.url).toBe("https://github.com/adwGlitch");
   });
-  it("does not expose a phone number", () => {
+
+  it("does not expose unverified personal phone numbers or fabricated PDFs", () => {
     expect(JSON.stringify(profile)).not.toMatch(/\+?\d[\d\s-]{9,}/);
+    expect(JSON.stringify(resume)).not.toMatch(/\+?\d[\d\s-]{9,}/);
+    if (resume.pdfPath) {
+      expect(existsSync(resolve(process.cwd(), "public", resume.pdfPath.replace(/^\//, "")))).toBe(true);
+    }
   });
 });

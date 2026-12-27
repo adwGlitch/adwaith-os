@@ -12,26 +12,26 @@ export const PALETTE: Record<string, string> = {
   g: "#c0c0c0",
   d: "#808080",
   D: "#4a4d5e",
-  b: "#1e3a9e",
-  B: "#3b82f6",
-  c: "#22d3ee",
-  C: "#a5f3fc",
-  y: "#fbbf24",
-  Y: "#fde68a",
-  o: "#f97316",
-  r: "#dc2626",
-  R: "#fca5a5",
-  n: "#15803d",
-  N: "#86efac",
-  p: "#6d3fd1",
-  P: "#c4b5fd",
-  t: "#0f766e",
+  b: "#0e2554",
+  B: "#2557a7",
+  c: "#2d8d88",
+  C: "#9fd8d2",
+  y: "#e3aa24",
+  Y: "#f7dc88",
+  o: "#d96b27",
+  r: "#c0322b",
+  R: "#f2a39e",
+  n: "#1e5c45",
+  N: "#7bc2a2",
+  p: "#58449c",
+  P: "#c3b8ee",
+  t: "#1b4d5c",
   s: "#f4ead0",
-  m: "#0a1020",
+  m: "#101b29",
 };
 
 export const ICONS: Record<string, readonly Rect[]> = {
-  // a CRT monitor with a little window on screen
+  // CRT workstation monitor with ADWAITH.OS screen motif
   computer: [
     [1, 1, 14, 10, "k"],
     [2, 2, 12, 8, "g"],
@@ -40,15 +40,15 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [4, 4, 8, 4, "b"],
     [4, 4, 8, 1, "B"],
     [5, 5, 3, 1, "C"],
-    [9, 6, 2, 1, "c"],
+    [9, 6, 2, 1, "N"],
     [6, 11, 4, 2, "g"],
     [6, 11, 4, 1, "d"],
     [3, 13, 10, 2, "k"],
     [4, 13, 8, 1, "g"],
     [4, 14, 8, 1, "d"],
-    [12, 9, 1, 1, "n"],
+    [12, 9, 1, 1, "N"],
   ],
-  // manila folder with a tab
+  // Manila project folder
   folder: [
     [1, 3, 6, 2, "k"],
     [1, 4, 14, 10, "k"],
@@ -58,7 +58,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [2, 12, 12, 1, "o"],
     [13, 5, 1, 7, "o"],
   ],
-  // branching git graph
+  // Branching git graph
   branch: [
     [0, 0, 16, 16, "m"],
     [1, 1, 14, 14, "D"],
@@ -66,18 +66,18 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [5, 4, 1, 8, "C"],
     [5, 7, 4, 1, "C"],
     [9, 7, 1, 2, "C"],
-    [4, 3, 3, 3, "c"],
+    [4, 3, 3, 3, "N"],
     [4, 10, 3, 3, "c"],
     [8, 9, 3, 3, "y"],
     [5, 4, 1, 1, "w"],
     [5, 11, 1, 1, "w"],
     [9, 10, 1, 1, "w"],
   ],
-  // ID card
+  // Profile / About badge
   about: [
     [1, 2, 14, 12, "k"],
     [2, 3, 12, 10, "w"],
-    [2, 3, 12, 2, "B"],
+    [2, 3, 12, 2, "n"],
     [3, 6, 4, 5, "k"],
     [4, 7, 2, 2, "s"],
     [4, 9, 2, 1, "B"],
@@ -86,7 +86,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [8, 10, 5, 1, "d"],
     [4, 12, 8, 1, "l"],
   ],
-  // document with folded corner
+  // Résumé document
   doc: [
     [3, 1, 9, 14, "k"],
     [4, 2, 7, 12, "w"],
@@ -99,7 +99,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [12, 3, 1, 11, "k"],
     [11, 13, 1, 1, "k"],
   ],
-  // envelope
+  // Envelope for CONTACT.exe
   mail: [
     [1, 3, 14, 10, "k"],
     [2, 4, 12, 8, "w"],
@@ -114,9 +114,9 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [10, 7, 1, 1, "k"],
     [8, 8, 2, 1, "k"],
     [2, 11, 12, 1, "l"],
-    [11, 9, 2, 2, "r"],
+    [11, 9, 2, 2, "n"],
   ],
-  // terminal window with prompt
+  // Retro terminal prompt
   terminal: [
     [1, 2, 14, 12, "D"],
     [2, 3, 12, 2, "B"],
@@ -128,31 +128,17 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [12, 3, 1, 1, "w"],
     [10, 3, 1, 1, "w"],
   ],
-  // a play button on a screen (RUN MY PROJECTS.exe)
-  run: [
-    [1, 2, 14, 12, "k"],
-    [2, 3, 12, 10, "b"],
-    [2, 3, 12, 2, "B"],
-    [3, 3, 2, 1, "w"],
-    [6, 6, 1, 7, "Y"],
-    [7, 7, 1, 5, "y"],
-    [8, 8, 1, 3, "y"],
-    [9, 9, 1, 1, "o"],
-    [11, 7, 1, 1, "N"],
-    [11, 9, 1, 1, "N"],
-    [3, 11, 2, 1, "C"],
-  ],
-  // stacked layers
+  // Stacked layers (STACK.exe)
   layers: [
     [2, 9, 12, 4, "k"],
     [3, 10, 10, 2, "p"],
     [2, 6, 12, 4, "k"],
     [3, 7, 10, 2, "B"],
     [2, 3, 12, 4, "k"],
-    [3, 4, 10, 2, "c"],
-    [4, 4, 4, 1, "C"],
+    [3, 4, 10, 2, "n"],
+    [4, 4, 4, 1, "N"],
   ],
-  // timeline with nodes
+  // Timeline (JOURNEY.exe)
   timeline: [
     [0, 0, 16, 16, "m"],
     [1, 1, 14, 14, "D"],
@@ -165,7 +151,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 7, 6, 1, "d"],
     [7, 10, 4, 1, "d"],
   ],
-  // cog for HOW I BUILD
+  // Gear (HOW_I_BUILD.exe)
   gear: [
     [6, 1, 4, 2, "k"],
     [6, 13, 4, 2, "k"],
@@ -180,7 +166,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [4, 4, 8, 1, "w"],
     [4, 4, 1, 8, "w"],
     [6, 6, 4, 4, "k"],
-    [7, 7, 2, 2, "B"],
+    [7, 7, 2, 2, "n"],
     [7, 2, 2, 1, "g"],
     [7, 13, 2, 1, "g"],
     [2, 7, 1, 2, "g"],
@@ -190,22 +176,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [3, 12, 1, 1, "g"],
     [12, 12, 1, 1, "g"],
   ],
-  // notepad with pencil (blog)
-  notepad: [
-    [2, 2, 10, 13, "k"],
-    [3, 3, 8, 11, "w"],
-    [3, 3, 8, 2, "B"],
-    [4, 6, 6, 1, "d"],
-    [4, 8, 6, 1, "d"],
-    [4, 10, 4, 1, "d"],
-    [10, 8, 2, 1, "y"],
-    [11, 7, 2, 1, "y"],
-    [12, 6, 2, 1, "y"],
-    [13, 5, 1, 1, "r"],
-    [10, 9, 1, 1, "k"],
-    [9, 10, 1, 1, "k"],
-  ],
-  // recycle bin
+  // Recycle Bin
   bin: [
     [3, 3, 10, 2, "k"],
     [6, 2, 4, 1, "k"],
@@ -217,13 +188,13 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [3, 4, 10, 1, "l"],
     [6, 10, 4, 2, "n"],
   ],
-  // microchip (skills / start button)
+  // Microchip (SKILLS.exe / Start emblem)
   chip: [
     [4, 4, 8, 8, "k"],
     [5, 5, 6, 6, "B"],
     [5, 5, 6, 1, "C"],
     [6, 6, 4, 4, "b"],
-    [7, 7, 2, 2, "C"],
+    [7, 7, 2, 2, "N"],
     [5, 2, 1, 2, "d"],
     [7, 2, 1, 2, "d"],
     [9, 2, 1, 2, "d"],
@@ -237,19 +208,69 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [12, 7, 2, 1, "d"],
     [12, 9, 2, 1, "d"],
   ],
-  // welcome: a speech-bubble sparkle
+  // Welcome speech sparkle
   welcome: [
     [1, 2, 14, 10, "k"],
     [2, 3, 12, 8, "Y"],
     [2, 3, 12, 1, "w"],
     [4, 12, 3, 2, "k"],
     [5, 11, 2, 2, "Y"],
-    [7, 5, 2, 5, "o"],
-    [5, 7, 6, 1, "o"],
-    [7, 4, 2, 1, "r"],
-    [7, 10, 2, 1, "r"],
+    [7, 5, 2, 5, "n"],
+    [5, 7, 6, 1, "n"],
+    [7, 4, 2, 1, "B"],
+    [7, 10, 2, 1, "B"],
   ],
-  // info "i"
+  // AgriGuard leaf/sensor icon
+  leaf: [
+    [2, 2, 12, 12, "k"],
+    [3, 3, 10, 10, "n"],
+    [3, 3, 10, 1, "N"],
+    [5, 5, 6, 6, "N"],
+    [6, 6, 4, 4, "w"],
+    [7, 7, 2, 2, "n"],
+    [4, 10, 2, 2, "Y"],
+  ],
+  // FlowRoute compass/radar icon
+  radar: [
+    [2, 2, 12, 12, "k"],
+    [3, 3, 10, 10, "b"],
+    [4, 4, 8, 8, "t"],
+    [7, 4, 2, 8, "C"],
+    [4, 7, 8, 2, "C"],
+    [7, 7, 2, 2, "Y"],
+  ],
+  // DermaAssist medical/AI shield
+  shield: [
+    [3, 1, 10, 11, "k"],
+    [4, 12, 8, 2, "k"],
+    [6, 14, 4, 1, "k"],
+    [4, 2, 8, 9, "w"],
+    [5, 11, 6, 2, "w"],
+    [7, 4, 2, 6, "c"],
+    [5, 6, 6, 2, "c"],
+  ],
+  // GALEA-X smart helmet icon
+  helmet: [
+    [3, 3, 10, 4, "k"],
+    [2, 6, 12, 6, "k"],
+    [4, 4, 8, 3, "B"],
+    [3, 7, 10, 4, "b"],
+    [5, 5, 4, 1, "C"],
+    [5, 8, 7, 2, "Y"],
+    [11, 8, 2, 2, "N"],
+  ],
+  // Mini-game cartridge / arcade controller
+  game: [
+    [1, 4, 14, 9, "k"],
+    [2, 5, 12, 7, "D"],
+    [2, 5, 12, 1, "g"],
+    [4, 7, 1, 3, "w"],
+    [3, 8, 3, 1, "w"],
+    [10, 7, 2, 2, "N"],
+    [12, 9, 2, 2, "y"],
+    [7, 9, 2, 1, "g"],
+  ],
+  // Info "i"
   info: [
     [3, 1, 10, 14, "k"],
     [1, 3, 14, 10, "k"],
@@ -259,7 +280,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 5, 2, 2, "w"],
     [7, 8, 2, 4, "w"],
   ],
-  // error: red X in a circle-ish square
+  // Error icon
   error: [
     [3, 1, 10, 14, "k"],
     [1, 3, 14, 10, "k"],
@@ -276,7 +297,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [6, 9, 1, 1, "w"],
     [5, 10, 1, 1, "w"],
   ],
-  // warning triangle
+  // Warning triangle
   warn: [
     [7, 1, 2, 2, "k"],
     [6, 3, 4, 2, "k"],
@@ -292,7 +313,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 5, 2, 4, "k"],
     [7, 10, 2, 1, "k"],
   ],
-  // speaker
+  // Speaker on
   speaker: [
     [2, 6, 3, 4, "k"],
     [5, 5, 2, 6, "k"],
@@ -303,6 +324,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [10, 6, 1, 4, "k"],
     [12, 4, 1, 8, "k"],
   ],
+  // Speaker muted
   speakerOff: [
     [2, 6, 3, 4, "k"],
     [5, 5, 2, 6, "k"],
@@ -318,7 +340,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [12, 5, 1, 1, "r"],
     [12, 10, 1, 1, "r"],
   ],
-  // rocket (alt for playground cards)
+  // Rocket
   rocket: [
     [7, 1, 2, 2, "k"],
     [6, 3, 4, 6, "k"],
@@ -332,7 +354,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 11, 2, 3, "o"],
     [7, 13, 2, 1, "y"],
   ],
-  // key / lock for "secret"
+  // Lock
   lock: [
     [5, 2, 6, 6, "k"],
     [6, 3, 4, 4, "m"],
@@ -343,7 +365,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 9, 2, 2, "k"],
     [7, 11, 1, 1, "k"],
   ],
-  // power symbol (restart)
+  // Power symbol
   power: [
     [3, 3, 10, 10, "k"],
     [4, 4, 8, 8, "l"],
@@ -353,7 +375,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [7, 1, 2, 7, "r"],
     [7, 2, 1, 2, "R"],
   ],
-  // a tiny floppy disk (download)
+  // Floppy disk
   disk: [
     [2, 2, 12, 12, "k"],
     [3, 3, 10, 10, "b"],
@@ -363,7 +385,7 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [5, 10, 6, 1, "d"],
     [5, 12, 4, 1, "d"],
   ],
-  // external link arrow
+  // External link arrow
   external: [
     [9, 2, 5, 1, "k"],
     [13, 2, 1, 5, "k"],
@@ -376,6 +398,18 @@ export const ICONS: Record<string, readonly Rect[]> = {
     [2, 4, 1, 9, "k"],
     [2, 12, 9, 1, "k"],
     [10, 9, 1, 4, "k"],
+  ],
+  // Notification bell
+  bell: [
+    [7, 1, 2, 2, "k"],
+    [5, 3, 6, 2, "k"],
+    [4, 5, 8, 5, "k"],
+    [3, 10, 10, 2, "k"],
+    [6, 12, 4, 2, "k"],
+    [6, 4, 4, 1, "Y"],
+    [5, 5, 6, 5, "y"],
+    [4, 10, 8, 1, "y"],
+    [7, 12, 2, 1, "o"],
   ],
 };
 

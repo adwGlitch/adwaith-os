@@ -70,9 +70,11 @@ interface WindowProps {
 }
 
 export const Window = memo(function Window({ win, z, active, mobile, children }: WindowProps) {
-  const { focus, move, resize, close, minimize, toggleMax } = useWm();
+  const { focus, move, resize, close, minimize, toggleMax, snap } = useWm();
   const rootRef = useRef<HTMLDivElement>(null);
   const [animating, setAnimating] = useState(true);
+  const [snapPreview, setSnapPreview] = useState<"left" | "right" | "top" | null>(null);
+  const snapPreviewRef = useRef<"left" | "right" | "top" | null>(null);
   const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
   const sizing = useRef<{ dir: Dir; px: number; py: number; r: WinState["rect"] } | null>(null);
   const raf = useRef(0);
@@ -123,6 +125,19 @@ export const Window = memo(function Window({ win, z, active, mobile, children }:
       if (!d) return;
       const nx = d.x + (e.clientX - d.px);
       const ny = d.y + (e.clientY - d.py);
+      const edge = 14;
+      const nextPreview: "left" | "right" | "top" | null =
+        e.clientX <= edge
+          ? "left"
+          : e.clientX >= window.innerWidth - edge
+            ? "right"
+            : e.clientY <= 6
+              ? "top"
+              : null;
+      if (snapPreviewRef.current !== nextPreview) {
+        snapPreviewRef.current = nextPreview;
+        setSnapPreview(nextPreview);
+      }
       schedule(() => move(win.id, nx, ny));
     },
     [move, schedule, win.id],
@@ -131,11 +146,18 @@ export const Window = memo(function Window({ win, z, active, mobile, children }:
   const endDrag = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
       flushPending();
+      const targetSnap = snapPreviewRef.current;
+      if (drag.current && targetSnap) {
+        snapPreviewRef.current = null;
+        setSnapPreview(null);
+        if (targetSnap === "top") toggleMax(win.id);
+        else snap(win.id, targetSnap);
+      }
       drag.current = null;
       sizing.current = null;
       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     },
-    [flushPending],
+    [flushPending, snap, toggleMax, win.id],
   );
 
   const onHandleDown = (dir: Dir) => (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -183,6 +205,7 @@ export const Window = memo(function Window({ win, z, active, mobile, children }:
         data-active={active}
         data-min={win.minimized || (mobile && !active) ? "true" : undefined}
         data-max={win.maximized ? "true" : undefined}
+        data-snap={win.snapZone && win.snapZone !== "none" ? win.snapZone : undefined}
         data-anim={animating ? "open" : undefined}
         onAnimationEnd={() => setAnimating(false)}
         onPointerDownCapture={() => {
@@ -225,6 +248,22 @@ export const Window = memo(function Window({ win, z, active, mobile, children }:
         </div>
         <div className="win-body">{children}</div>
 
+        {snapPreview && !mobile && (
+          <div
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              bottom: 40,
+              left: snapPreview === "right" ? "50%" : 0,
+              right: snapPreview === "left" ? "50%" : 0,
+              background: "rgba(125, 211, 166, 0.14)",
+              border: "2px solid rgba(125, 211, 166, 0.65)",
+              pointerEvents: "none",
+              zIndex: 99,
+            }}
+          />
+        )}
         {!mobile &&
           !win.maximized &&
           HANDLES.map(({ dir, style: hs, cursor }) => (

@@ -1,3 +1,5 @@
+import type { SnapZone } from "@/lib/contracts/os";
+
 export interface Rect {
   x: number;
   y: number;
@@ -17,6 +19,8 @@ export interface WinState {
   restoreRect?: Rect;
   minimized: boolean;
   maximized: boolean;
+  /** Optional snap zone (left/right split or fullscreen) */
+  snapZone?: SnapZone;
   /** monotonically increasing open order; used for stable cascading + taskbar order */
   openedAt: number;
 }
@@ -54,6 +58,8 @@ export type WmAction =
   | { type: "minimizeAll" }
   | { type: "restore"; id: string }
   | { type: "toggleMax"; id: string }
+  | { type: "snap"; id: string; zone: SnapZone }
+  | { type: "cycleFocus"; direction?: 1 | -1 }
   | { type: "focus"; id: string }
   | { type: "move"; id: string; x: number; y: number }
   | { type: "resize"; id: string; rect: Rect }

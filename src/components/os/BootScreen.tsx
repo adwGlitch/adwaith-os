@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PREF_KEYS, usePref } from "@/lib/prefs";
 import { playSound } from "@/lib/sound";
+import { osName, osVersion } from "@/lib/site";
+import type { PowerAction, PowerPhase } from "@/lib/power/state-machine";
 
 const subscribeReduce = (cb: () => void) => {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -10,134 +13,338 @@ const subscribeReduce = (cb: () => void) => {
 };
 
 interface BootScreenProps {
-  onDone: () => void;
-  /** number of project entries, shown in the "Loading projects…" line */
+  phase: Extract<PowerPhase, "POST" | "KERNEL_LOADING" | "DESKTOP_STARTING">;
   projectCount: number;
+  onAdvance: (action: PowerAction) => void;
 }
 
-const STEP_MS = 240;
+const POST_STEP_MS = 240;
+const KERNEL_STEP_MS = 290;
 
 /**
- * A short, skippable boot sequence (~2 s). Click, any key or the Skip button ends it
- * immediately; returning visitors never see it (see the inline script in layout.tsx).
+ * Screens 2 & 3 — Simulated BIOS/POST sequence, Kernel & Desktop service loading bar,
+ * ADWAITH.OS logo reveal, and WELCOME TO ADWAITH.OS desktop startup handoff.
  */
-export function BootScreen({ onDone, projectCount }: BootScreenProps) {
-  const lines = [
-    "DHIRAJ BIOS v1.0 — original firmware, no real hardware was harmed",
-    "Initializing DhirajOS...",
-    `Loading projects... ${projectCount} entries`,
-    "Loading AI modules... agents · rag · vision",
-    "Loading developer profile... OK",
-    "Starting portfolio...",
+export function BootScreen({ phase, projectCount, onAdvance }: BootScreenProps) {
+  const postLines = [
+    `${osName} BIOS v${osVersion} — Revision ECE-2026-AK`,
+    "POST: Verifying virtual workstation memory map... OK",
+    "POST: Initializing display adapter & retro window chrome... OK",
+    "POST: Detecting input peripherals (Keyboard / Pointer)... OK",
+    "POST: Loading @adwGlitch system manifest... OK",
   ];
-  const [step, setStep] = useState(1);
+
+  const kernelLines = [
+    "KERNEL: Booting ADWAITH.OS microkernel runtime... OK",
+    "SERVICE: Mounting Embedded & IoT modules (ESP32 / Arduino / UAV)... OK",
+    "SERVICE: Loading AI/ML, Computer Vision & DSP toolchains... OK",
+    `SERVICE: Indexing ${projectCount} projects in PROJECTS.exe... OK`,
+    "DESKTOP: Starting Window Manager, Start Menu & Taskbar... OK",
+  ];
+
+  const [postCount, setPostCount] = useState(1);
+  const [kernelCount, setKernelCount] = useState(0);
+  const [sound, setSound] = usePref(PREF_KEYS.sound, "0");
+
   const reduce = useSyncExternalStore(
     subscribeReduce,
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
-  // with reduced motion everything is shown at once (no typing animation)
-  const shown = reduce ? lines.length : step;
-  const done = useRef(false);
-  const onDoneRef = useRef(onDone);
+
+  const onAdvanceRef = useRef(onAdvance);
   useEffect(() => {
-    onDoneRef.current = onDone;
+    onAdvanceRef.current = onAdvance;
   });
 
+  // Drive sequential stage transitions cleanly from the current power phase
   useEffect(() => {
-    const finish = () => {
-      if (done.current) return;
-      done.current = true;
-      onDoneRef.current();
-    };
-    if (reduce) {
-      const t = window.setTimeout(finish, 700);
-      return () => window.clearTimeout(t);
+    if (phase === "POST") {
+      if (reduce) {
+        const t = window.setTimeout(() => {
+          setPostCount(postLines.length);
+          onAdvanceRef.current({ type: "POST_DONE" });
+        }, 160);
+        return () => window.clearTimeout(t);
+      }
+      const timers: number[] = [];
+      for (let i = 1; i < postLines.length; i++) {
+        timers.push(window.setTimeout(() => setPostCount(i + 1), i * POST_STEP_MS));
+      }
+      const doneT = window.setTimeout(
+        () => onAdvanceRef.current({ type: "POST_DONE" }),
+        postLines.length * POST_STEP_MS + 220,
+      );
+      return () => {
+        timers.forEach(window.clearTimeout);
+        window.clearTimeout(doneT);
+      };
     }
-    playSound("boot");
-    const timers: number[] = [];
-    for (let i = 1; i < 6; i++) timers.push(window.setTimeout(() => setStep(i + 1), i * STEP_MS));
-    timers.push(window.setTimeout(finish, 6 * STEP_MS + 350));
-    const skip = () => finish();
-    window.addEventListener("keydown", skip);
-    return () => {
-      timers.forEach(window.clearTimeout);
-      window.removeEventListener("keydown", skip);
-    };
-  }, [reduce]);
 
-  const finish = () => {
-    if (done.current) return;
-    done.current = true;
-    onDoneRef.current();
+    if (phase === "KERNEL_LOADING") {
+      playSound("boot");
+      if (reduce) {
+        const t = window.setTimeout(() => {
+          setKernelCount(kernelLines.length);
+          onAdvanceRef.current({ type: "KERNEL_DONE" });
+        }, 180);
+        return () => window.clearTimeout(t);
+      }
+      const timers: number[] = [];
+      for (let i = 0; i < kernelLines.length; i++) {
+        timers.push(window.setTimeout(() => setKernelCount(i + 1), (i + 1) * KERNEL_STEP_MS));
+      }
+      const doneT = window.setTimeout(
+        () => onAdvanceRef.current({ type: "KERNEL_DONE" }),
+        kernelLines.length * KERNEL_STEP_MS + 340,
+      );
+      return () => {
+        timers.forEach(window.clearTimeout);
+        window.clearTimeout(doneT);
+      };
+    }
+
+    if (phase === "DESKTOP_STARTING") {
+      const doneT = window.setTimeout(
+        () => onAdvanceRef.current({ type: "STARTUP_DONE" }),
+        reduce ? 140 : 850,
+      );
+      return () => window.clearTimeout(doneT);
+    }
+  }, [kernelLines.length, phase, postLines.length, reduce]);
+
+  // Allow keyboard Enter / Space / Escape skip once active boot is underway
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+        e.preventDefault();
+        onAdvanceRef.current({ type: "SKIP_BOOT" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const toggleSound = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = sound === "1" ? "0" : "1";
+    setSound(next);
+    if (next === "1") playSound("boot", true);
   };
 
-  const pct = Math.round((shown / lines.length) * 100);
+  const skip = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onAdvanceRef.current({ type: "SKIP_BOOT" });
+  };
+
+  const shownPost = reduce ? postLines.length : phase === "POST" ? postCount : postLines.length;
+  const shownKernel = reduce
+    ? kernelLines.length
+    : phase === "POST"
+      ? 0
+      : phase === "KERNEL_LOADING"
+        ? kernelCount
+        : kernelLines.length;
+
+  const pct =
+    phase === "POST"
+      ? Math.round((shownPost / postLines.length) * 35)
+      : phase === "KERNEL_LOADING"
+        ? 35 + Math.round((shownKernel / kernelLines.length) * 65)
+        : 100;
 
   return (
-    <div
-      className="boot-screen"
+    <section
+      className="boot-screen boot-fade-in"
+      data-phase={phase}
       role="status"
-      aria-label="Starting DhirajOS"
-      onClick={finish}
+      aria-label={phase === "DESKTOP_STARTING" ? `Welcome to ${osName}` : `Starting ${osName}`}
       style={{
         position: "fixed",
         inset: 0,
         zIndex: 20000,
-        background: "#050810",
-        color: "var(--c-phosphor)",
+        background: phase === "DESKTOP_STARTING" ? "radial-gradient(circle at 50% 45%, #182a42 0%, #0b1420 75%)" : "#0b1420",
+        color: "#7dd3a6",
         fontFamily: "var(--font-mono)",
-        fontSize: "clamp(12px, 2.4vw, 15px)",
-        lineHeight: 1.7,
+        fontSize: "clamp(12px, 2.3vw, 14px)",
+        lineHeight: 1.65,
         display: "grid",
         placeItems: "center",
         padding: 24,
-        cursor: "pointer",
       }}
     >
-      <div style={{ width: "min(640px, 100%)" }}>
-        <p
-          aria-hidden="true"
+      {phase === "DESKTOP_STARTING" ? (
+        <div
+          className="boot-fade-in"
           style={{
-            margin: "0 0 20px",
-            fontFamily: "var(--font-pixel)",
-            fontSize: "clamp(34px, 9vw, 58px)",
-            letterSpacing: "0.12em",
-            color: "#dbe6ff",
-            lineHeight: 1,
+            width: "min(560px, 100%)",
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 14,
           }}
         >
-          DHIRAJ<span style={{ color: "#ffd23f" }}>OS</span>
-        </p>
-        <div aria-hidden="true" style={{ minHeight: lines.length * 26 }}>
-          {lines.slice(0, shown).map((l, i) => (
-            <div key={i} style={{ opacity: i === shown - 1 ? 1 : 0.72 }}>
-              {i > 0 ? "> " : ""}
-              {l}
-              {i === shown - 1 && <span className="caret" style={{ marginLeft: 4 }} />}
-            </div>
-          ))}
-        </div>
-        <div style={{ marginTop: 22 }}>
-          <div className="progress" aria-hidden="true" style={{ background: "#0d1326", boxShadow: "inset 0 0 0 1px #2a3766" }}>
-            <div style={{ width: `${pct}%`, background: "repeating-linear-gradient(90deg, #4f8fe0 0 10px, transparent 10px 12px)" }} />
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, gap: 12 }}>
-            <span style={{ color: "#6f86c4", fontSize: "0.85em" }}>click or press any key to skip</span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                finish();
+          <p
+            style={{
+              margin: 0,
+              fontFamily: "var(--font-pixel)",
+              fontSize: "clamp(38px, 9vw, 60px)",
+              letterSpacing: "0.1em",
+              color: "#eef4fb",
+              lineHeight: 1,
+            }}
+          >
+            ADWAITH<span style={{ color: "#7dd3a6" }}>.OS</span>
+          </p>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: "var(--font-pixel)",
+              fontSize: "clamp(20px, 4.5vw, 28px)",
+              letterSpacing: "0.12em",
+              color: "#f7dc88",
+              fontWeight: 400,
+            }}
+          >
+            WELCOME TO ADWAITH.OS
+          </h1>
+          <p style={{ margin: 0, color: "#9cb5cf", fontSize: "13.5px" }}>
+            Desktop services ready · Initializing personal workspace…
+          </p>
+          <div
+            className="progress"
+            aria-hidden="true"
+            style={{
+              width: "min(360px, 100%)",
+              marginTop: 6,
+              background: "#132236",
+              boxShadow: "inset 0 0 0 1px #2f4969",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                background: "repeating-linear-gradient(90deg, #7dd3a6 0 10px, transparent 10px 12px)",
               }}
-              autoFocus
-            >
-              Skip ⏎
-            </button>
+            />
           </div>
         </div>
-      </div>
-    </div>
+      ) : (
+        <div style={{ width: "min(680px, 100%)" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 8,
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontFamily: "var(--font-pixel)",
+                fontSize: "clamp(30px, 7.5vw, 48px)",
+                letterSpacing: "0.1em",
+                color: phase === "KERNEL_LOADING" ? "#eef4fb" : "#a8bad0",
+                lineHeight: 1,
+                transition: "color 320ms ease",
+              }}
+            >
+              ADWAITH<span style={{ color: "#7dd3a6" }}>.OS</span>
+            </p>
+            <span style={{ color: "#96b3d1", fontSize: "12px" }}>
+              STAGE: {phase === "POST" ? "BIOS / POST" : "KERNEL & SERVICES"}
+            </span>
+          </div>
+
+          <p style={{ margin: "0 0 16px", color: "#96b3d1", fontSize: "0.86em" }}>
+            Adwaith Krishna S · Electronics · AI/ML · Embedded Systems · Robotics
+          </p>
+
+          <div
+            aria-hidden="true"
+            style={{
+              minHeight: 245,
+              padding: "12px 14px",
+              background: "rgba(9, 16, 28, 0.72)",
+              border: "1px solid #243852",
+            }}
+          >
+            {postLines.slice(0, shownPost).map((l, i) => (
+              <div key={`p-${i}`} style={{ opacity: phase === "POST" && i === shownPost - 1 ? 1 : 0.74 }}>
+                {i > 0 ? "> " : ""}
+                {l}
+                {phase === "POST" && i === shownPost - 1 ? <span className="caret" style={{ marginLeft: 5 }} /> : null}
+              </div>
+            ))}
+
+            {shownKernel > 0 && (
+              <div style={{ marginTop: 8, borderTop: "1px dashed #243852", paddingTop: 8 }}>
+                {kernelLines.slice(0, shownKernel).map((l, i) => (
+                  <div key={`k-${i}`} style={{ color: "#dce7f7", opacity: i === shownKernel - 1 ? 1 : 0.85 }}>
+                    {"> "}
+                    {l}
+                    {phase === "KERNEL_LOADING" && i === shownKernel - 1 ? (
+                      <span className="caret" style={{ marginLeft: 5 }} />
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: 18 }}>
+            <div
+              className="progress"
+              aria-hidden="true"
+              style={{ background: "#142236", boxShadow: "inset 0 0 0 1px #2f4969" }}
+            >
+              <div
+                style={{
+                  width: `${pct}%`,
+                  transition: reduce ? "none" : "width 240ms ease-out",
+                  background: "repeating-linear-gradient(90deg, #4b7eb8 0 10px, transparent 10px 12px)",
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 14,
+                gap: 10,
+              }}
+            >
+              <span style={{ color: "#96b3d1", fontSize: "0.85em" }}>
+                Initializing system ({pct}%) · Press Enter to skip
+              </span>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={toggleSound}
+                  aria-pressed={sound === "1"}
+                >
+                  {sound === "1" ? "Sound: On" : "Sound: Muted"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={skip}
+                >
+                  Skip Boot ⏎
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

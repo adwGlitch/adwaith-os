@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PixelIcon } from "@/components/os/PixelIcon";
+import { profile } from "@/data/profile";
 import { cn } from "@/lib/cn";
 
 /** Standard scrolling content surface used by most apps. */
@@ -45,22 +46,21 @@ export function CopyButton({ text, label = "Copy", className }: { text: string; 
   );
 }
 
-/** Pixel monogram used where a portrait would be. No photo is implied. */
-export function Monogram({ size = 96, label = "DR" }: { size?: number; label?: string }) {
+/** Pixel monogram fallback used when no portrait image is configured. */
+export function Monogram({ size = 96, label = profile.monogram }: { size?: number; label?: string }) {
   return (
     <div
       role="img"
-      aria-label="Dhiraj Reddy monogram"
-      className="grid shrink-0 place-items-center text-[#ffd23f]"
+      aria-label={`${profile.name} monogram`}
+      className="grid shrink-0 place-items-center text-[#f7dc88]"
       style={{
         width: size,
         height: size,
-        background:
-          "linear-gradient(135deg, #0a1f7a 0%, #1f4fb5 100%)",
+        background: "linear-gradient(135deg, #0e2554 0%, #1d467e 65%, #245c4b 100%)",
         fontFamily: "var(--font-pixel)",
         fontSize: size * 0.42,
         letterSpacing: "0.04em",
-        boxShadow: "inset 2px 2px #6f8fe0, inset -2px -2px #050a30, 3px 3px 0 rgba(0,0,0,.25)",
+        boxShadow: "inset 2px 2px #6b91c4, inset -2px -2px #081533, 3px 3px 0 rgba(0,0,0,.25)",
       }}
     >
       {label}
@@ -71,7 +71,11 @@ export function Monogram({ size = 96, label = "DR" }: { size?: number; label?: s
 export function SectionTitle({ children, id }: { children: ReactNode; id?: string }) {
   return (
     <h2 id={id} className="!mb-2 !mt-6 flex items-center gap-2">
-      <span aria-hidden="true" className="inline-block h-[10px] w-[10px] bg-[var(--c-amber)]" style={{ boxShadow: "inset -1px -1px #b37a00" }} />
+      <span
+        aria-hidden="true"
+        className="inline-block h-[10px] w-[10px] bg-[var(--c-green)]"
+        style={{ boxShadow: "inset 1px 1px #7bc2a2, inset -1px -1px #0f3628" }}
+      />
       {children}
     </h2>
   );

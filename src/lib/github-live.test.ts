@@ -9,9 +9,10 @@ const apiRepo = (over: Partial<ApiRepo> = {}): ApiRepo => ({
   fork: false,
   archived: false,
   stargazers_count: 2,
+  forks_count: 1,
   created_at: "2026-01-01T00:00:00Z",
   pushed_at: "2026-02-01T00:00:00Z",
-  html_url: "https://github.com/u/x",
+  html_url: "https://github.com/adwGlitch/x",
   homepage: "",
   topics: undefined,
   ...over,
@@ -20,15 +21,24 @@ const apiRepo = (over: Partial<ApiRepo> = {}): ApiRepo => ({
 afterEach(() => vi.unstubAllGlobals());
 
 describe("github helpers", () => {
-  it("maps API repos to snapshot shape (empty homepage becomes null)", () => {
+  it("maps API repos to snapshot shape including stars and forks", () => {
     const r = mapRepo(apiRepo());
-    expect(r).toMatchObject({ name: "x", stars: 2, homepage: null, topics: [] });
+    expect(r).toMatchObject({ name: "x", stars: 2, forks: 1, homepage: null, topics: [] });
   });
 
   it("strips the owner prefix from event repos", () => {
-    const e = mapEvent({ id: "1", type: "PushEvent", repo: { name: "uppadadhiraj/ScoutLens" }, created_at: "2026-09-30T00:00:00Z", payload: { ref: "refs/heads/main" } }, "uppadadhiraj");
-    expect(e.repo).toBe("ScoutLens");
-    expect(describeEvent(e)).toBe("Pushed to ScoutLens (main)");
+    const e = mapEvent(
+      {
+        id: "1",
+        type: "PushEvent",
+        repo: { name: "adwGlitch/FlowRoute" },
+        created_at: "2026-09-30T00:00:00Z",
+        payload: { ref: "refs/heads/main" },
+      },
+      "adwGlitch",
+    );
+    expect(e.repo).toBe("FlowRoute");
+    expect(describeEvent(e)).toBe("Pushed to FlowRoute (main)");
   });
 
   it("formats relative time", () => {
@@ -42,7 +52,12 @@ describe("github helpers", () => {
   });
 
   it("language breakdown counts only original repos and sums to ~100%", () => {
-    const repos = [apiRepo({ name: "a" }), apiRepo({ name: "b" }), apiRepo({ name: "c", language: "Java" }), apiRepo({ name: "f", fork: true, language: "Go" })].map(mapRepo);
+    const repos = [
+      apiRepo({ name: "a" }),
+      apiRepo({ name: "b" }),
+      apiRepo({ name: "c", language: "TypeScript" }),
+      apiRepo({ name: "f", fork: true, language: "Go" }),
+    ].map(mapRepo);
     const b = languageBreakdown(repos);
     expect(b[0]).toMatchObject({ language: "Python", count: 2 });
     expect(b.find((x) => x.language === "Go")).toBeUndefined();
@@ -58,13 +73,13 @@ describe("github helpers", () => {
 describe("fetchLive fallback behaviour", () => {
   it("reports a rate limit instead of throwing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 403 })));
-    const r = await fetchLive("u");
+    const r = await fetchLive("adwGlitch");
     expect(r).toMatchObject({ ok: false, reason: "rate-limit" });
   });
 
   it("reports a network failure instead of throwing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
-    const r = await fetchLive("u");
+    const r = await fetchLive("adwGlitch");
     expect(r).toMatchObject({ ok: false, reason: "network" });
   });
 
@@ -74,7 +89,7 @@ describe("fetchLive fallback behaviour", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify([apiRepo()]), { status: 200 }))
       .mockResolvedValueOnce(new Response("nope", { status: 500 }));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await fetchLive("u");
+    const r = await fetchLive("adwGlitch");
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.repos).toHaveLength(1);

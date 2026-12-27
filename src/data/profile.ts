@@ -1,97 +1,147 @@
 /**
- * Everything here comes from information Dhiraj supplied, his resume, his
- * README files or the GitHub API. Nothing is invented: there is no employment
- * history to list, so none is shown.
+ * Owner identity and profile configuration for ADWAITH.OS.
+ * Only factual information provided for Adwaith Krishna S and verified from his
+ * public GitHub profile (@adwGlitch) is included here. Nothing is fabricated.
  */
 export const profile = {
-  name: "Venkata Dhiraj Reddy Uppada",
-  displayName: "Dhiraj Reddy",
-  role: "AI / Software Engineer",
-  status: "4th-year B.Tech Computer Science undergraduate",
-  location: "Hyderabad, Telangana, India",
+  name: "Adwaith Krishna S",
+  displayName: "Adwaith Krishna S",
+  shortName: "Adwaith",
+  monogram: "AK",
+  role: "ECE Student · AI & Embedded Systems Developer",
+  roles: [
+    "Electronics and Communication Engineering student",
+    "AI and Machine Learning developer",
+    "Embedded systems and IoT enthusiast",
+    "Robotics and intelligent hardware builder",
+    "Research enthusiast",
+    "Technology innovator",
+  ],
+  institution: "College of Engineering Kidangoor",
+  status: "B.Tech Electronics and Communication Engineering student",
+  location: "College of Engineering Kidangoor",
+  introQuote:
+    "Hey, I'm Adwaith. I build intelligent systems at the intersection of electronics, AI and emerging technologies.",
   summary:
-    "Computer Science undergraduate building practical AI systems, backend applications and developer tools.",
+    "Electronics and Communication Engineering student building intelligent systems across embedded hardware, IoT telemetry, AI/ML models, signal processing and modern web software.",
   /**
-   * Optional portrait. Left empty on purpose: a photo is only shown when one is deliberately
-   * supplied (put the file in /public and set { src, alt }). The UI falls back to a monogram.
+   * Optional portrait. Set { src, alt } after placing an image inside /public.
+   * When null, ADWAITH.OS cleanly renders the pixel monogram fallback ("AK").
    */
   photo: null as null | { src: string; alt: string },
-  email: "iamdhirajreddy@gmail.com",
-  github: { user: "uppadadhiraj", url: "https://github.com/uppadadhiraj" },
-  // The URL comes from the resume. LinkedIn rate-limits automated checks, so it could not be fetched to verify.
-  linkedin: "https://www.linkedin.com/in/venkata-dhiraj-reddy-uppada-277bb828a/",
-  blog: { name: "DHIRAJ.LOG", url: "https://uppadadhiraj.github.io/" },
+  /**
+   * Verified email address, or null until verified.
+   * Never expose unverified personal addresses or phone numbers.
+   */
+  email: null as string | null,
+  emailPlaceholder: "contact@adwaith-krishna.example (placeholder until verified)",
+  github: {
+    user: "adwGlitch",
+    url: "https://github.com/adwGlitch",
+  },
+  linkedin: "https://www.linkedin.com/",
   interests: [
-    "AI Engineering",
-    "Backend Engineering",
-    "Generative AI",
-    "AI Agents",
-    "Machine Learning",
+    "Embedded Systems & IoT",
+    "AI & Machine Learning",
+    "Robotics & Intelligent Hardware",
+    "Signal Processing & VLSI",
     "Computer Vision",
+    "Applied Research & Prototyping",
   ],
-  education: [
+  affiliations: [
     {
-      title: "B.Tech, Computer Science & Engineering",
-      place: "Vidya Jyothi Institute of Technology, Hyderabad",
-      years: "2023 – 2027",
-      note: "Currently in the fourth year.",
+      name: "VAZA",
+      detail: "Collaborative engineering and hackathon team building IoT and AI-driven prototypes.",
     },
     {
-      title: "Intermediate (MPC)",
-      place: "Resonance Junior College, Hyderabad",
-      years: "2021 – 2023",
-      note: undefined as string | undefined,
+      name: "IEEE Student Branch, College of Engineering Kidangoor",
+      detail: "Active student member and technical chapter organizer within the campus IEEE community.",
     },
-  ],
-  highlights: [
     {
-      title: "GSSoC 2026 contributor",
-      detail:
-        "Selected as a contributor for the AI Agent Track and Open Source Track at GirlScript Summer of Code 2026 (from my resume).",
+      name: "IEDC College of Engineering Kidangoor",
+      detail: "Innovation and Entrepreneurship Development Centre contributor fostering research and early-stage technical builds.",
     },
   ],
-  aiTransparency:
-    "Three of my projects — ScoutLens, SCARFLOW and Verascope — were built with AI coding tools (mainly Claude Code) and are labelled AI-ASSISTED. I wrote the others myself, asking an LLM for help only when I got stuck. This portfolio site was also built with Claude Code from my brief: I don't write React or TypeScript, and Streamlit is the one UI tool I know.",
+  leadership: [
+    {
+      title: "IEDC IPR & Research Lead",
+      org: "IEDC College of Engineering Kidangoor",
+      detail: "Supporting student research, intellectual property awareness, and technical innovation initiatives.",
+    },
+    {
+      title: "IEEE IAS Vice Chair",
+      org: "IEEE Student Branch, College of Engineering Kidangoor",
+      detail: "Co-leading Industry Applications Society student chapter activities, technical events, and engineering engagement.",
+    },
+  ],
+  learningGoals: [
+    "Deepening TinyML and edge-AI deployment on microcontroller hardware (ESP32 / embedded targets).",
+    "Exploring VLSI digital design, HDL workflows, and FPGA-backed hardware architectures.",
+    "Advancing computer vision, multimodal transformers, and DSP signal-processing pipelines.",
+    "Connecting physical sensors with trustworthy software verification and research-grade evaluation.",
+  ],
+  philosophy:
+    "Good engineering treats hardware, algorithms, and user interfaces as one continuous system — starting from physical constraints and real problem statements rather than isolated demos.",
+  aboutJourney:
+    "My path in Electronics and Communication Engineering at College of Engineering Kidangoor naturally pulled me toward both ends of the stack: soldering and programming microcontrollers like ESP32 and Arduino on one side, and training Python/PyTorch models or shipping TypeScript web interfaces on the other. Through VAZA, IEEE SB CEK, and IEDC CEK, I work on projects where sensing, intelligence, and usability meet.",
 } as const;
 
-/** "What I'm building": areas of exploration, each tied to real repositories via project tags. */
 export const exploring = [
-  { key: "agents", label: "AI Agents", blurb: "Tool-calling agents that must cite evidence: Verascope, ScoutLens, AI Analytics." },
-  { key: "backend", label: "Backend Systems", blurb: "FastAPI, Postgres/RLS, job scheduling and audit-safe workflows." },
-  { key: "rag", label: "RAG", blurb: "Subject-scoped retrieval in Study Buddy and code retrieval in Verascope." },
-  { key: "computer-vision", label: "Computer Vision", blurb: "Dark-channel dehazing with LLaVA guidance; YOLOv8 + MediaPipe on the edge." },
-  { key: "developer-tools", label: "Developer Tools", blurb: "Understanding and fixing code: Verascope's repo map, debugger and sandboxed fixes." },
+  {
+    key: "embedded",
+    label: "Embedded & IoT",
+    blurb: "Sensor telemetry, microcontroller nodes, and hardware wearables (AgriGuard, GALEA-X).",
+  },
+  {
+    key: "ai-ml",
+    label: "AI & ML",
+    blurb: "Applied computer vision, screening prototypes, and reasoning pipelines (DermaAI, FlowRoute).",
+  },
+  {
+    key: "robotics",
+    label: "Hardware & Safety",
+    blurb: "Intelligent hardware concepts and rider/wearable sensing (GALEA-X, AgriGuard).",
+  },
+  {
+    key: "security",
+    label: "Digital Trust",
+    blurb: "Phone-first GNSS spoofing detection and location integrity (ANCHOR).",
+  },
+  {
+    key: "web",
+    label: "Full-Stack Systems",
+    blurb: "React, Next.js, TypeScript, and real-time platforms connecting models to people (FlowRoute, DermaAI).",
+  },
 ] as const;
 
-/** The personal workflow — a philosophy, not a claim about every project. */
 export const workflow: ReadonlyArray<{ step: string; text: string; evidence?: string }> = [
   {
-    step: "IDEA",
-    text: "Start from a real annoyance: a slow onboarding, a messy spreadsheet, a listing that hides things.",
-    evidence: "Verascope began with the time I lost understanding a GSSoC project's code.",
+    step: "SENSE",
+    text: "Start from physical signals or real user friction — vitals, routes, skin screening cues, or GNSS trust.",
+    evidence: "AgriGuard models sensor telemetry around real livestock health signals; ANCHOR starts from smartphone GNSS/IMU observables.",
   },
   {
-    step: "RESEARCH",
-    text: "Read the docs and real API responses before designing around them.",
-    evidence: "ScoutLens: real SerpApi responses differed from the documented examples, so the parsers were reworked around what the API actually returns.",
-  },
-  { step: "PROTOTYPE", text: "Build the smallest thing that can be wrong in an interesting way." },
-  { step: "BUILD", text: "Typed models, small modules, one source of truth for data." },
-  {
-    step: "TEST",
-    text: "Run it against real inputs, not just the happy path.",
-    evidence: "ScoutLens: 592 tests. SCARFLOW: Playwright specs on desktop and mobile. Verascope: backend tests and a CI workflow.",
+    step: "FRAME",
+    text: "Define the problem boundary, failure modes, and what the system must never pretend to guarantee.",
+    evidence: "DermaAI explicitly scopes outputs as preliminary dermoscopic classification rather than medical diagnosis.",
   },
   {
-    step: "DEBUG",
-    text: "Keep a log of what broke and why.",
-    evidence: "Verascope's docs/VERIFICATION.md records the bugs each test pass found and how they were fixed.",
+    step: "ARCHITECT",
+    text: "Map how hardware nodes, inference backends, APIs, and interfaces communicate cleanly.",
+    evidence: "FlowRoute separates Nominatim/OSRM/Open-Meteo providers from its deterministic scoring engine and AI explainer.",
   },
-  { step: "DEPLOY", text: "Host only what can be hosted honestly; label the rest LOCAL ONLY." },
+  {
+    step: "PROTOTYPE",
+    text: "Build modular firmware, simulation scripts, or web apps to test assumptions early.",
+  },
+  {
+    step: "MEASURE",
+    text: "Evaluate behavior against mathematical models, edge cases, and reproducible tests.",
+    evidence: "DSP FMCW radar simulations and SilentLipReader WER evaluations include automated unit checks.",
+  },
   {
     step: "ITERATE",
-    text: "Write the limitations down, then fix the top one.",
-    evidence: "Every project page on this site lists limitations and what I'd improve next.",
+    text: "Refine hardware ergonomics, latency, and interface clarity based on real constraints.",
   },
 ];
 

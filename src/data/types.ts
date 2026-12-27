@@ -1,35 +1,62 @@
-export type Status = "LIVE" | "DEMO" | "LOCAL ONLY" | "HARDWARE" | "EXPERIMENTAL" | "ARCHIVED";
+export type Status =
+  | "LIVE"
+  | "PROTOTYPE"
+  | "IN DEVELOPMENT"
+  | "HARDWARE"
+  | "LOCAL ONLY"
+  | "EXPERIMENTAL"
+  | "DEMO"
+  | "CONCEPT"
+  | "FORK"
+  | "NEEDS REVIEW"
+  | "ARCHIVED";
 
-/**
- * How a project was developed, as stated by the owner:
- *  - `ai-assisted`: built with an AI coding tool (Claude Code / an LLM did much of the writing).
- *  - `hand-built`: written by the owner, who sometimes asked an LLM for help when stuck. Never
- *    present this as "100% written by me" — the badge and devNote say so.
- *  - `unconfirmed`: not yet known; the UI claims nothing either way.
- */
-export type Development = "ai-assisted" | "hand-built" | "unconfirmed";
+export type ProjectCategoryId =
+  | "ai-systems"
+  | "embedded-iot"
+  | "research-dsp"
+  | "software-saas"
+  | "collaborations-events"
+  | "games-creative"
+  | "learning-archive";
 
-export type Category = "built" | "important";
+export type ExplorerFolderId = "featured" | ProjectCategoryId;
+
+export interface ProjectFolderMeta {
+  id: ExplorerFolderId;
+  label: string;
+  shortLabel: string;
+  pathSegment: string;
+  description: string;
+  icon: string;
+}
+
+export type AttributionKind =
+  | "team"
+  | "event"
+  | "internship"
+  | "fork"
+  | "upstream"
+  | "pretrained"
+  | "academic";
+
+export interface ProjectAttribution {
+  kind: AttributionKind;
+  label: string;
+  detail: string;
+  upstreamUrl?: string;
+}
+
+export interface ProjectThumbnail {
+  icon: string;
+  badge: string;
+  tone: "navy" | "green" | "teal" | "amber" | "purple" | "slate";
+}
 
 export interface Screenshot {
   src: string;
   alt: string;
   caption?: string;
-}
-
-export type DemoKind = "embed" | "recorded" | "none";
-
-export interface Demo {
-  kind: DemoKind;
-  /** full-application URL when kind === "embed" (must be a verified, working deployment) */
-  url?: string;
-  /** what the visitor is actually looking at, stated plainly */
-  note: string;
-}
-
-export interface Challenge {
-  title: string;
-  detail: string;
 }
 
 export interface Fact {
@@ -39,40 +66,49 @@ export interface Fact {
 
 export interface Project {
   slug: string;
+  /** Human-facing display name */
   name: string;
-  /** window title, e.g. "ScoutLens.exe" */
+  /** Window titlebar executable label, e.g. "FlowRoute.exe" */
   exe: string;
-  tagline: string;
-  category: Category;
-  featured: boolean;
-  status: Status;
-  development: Development;
-  /** one honest sentence about how it was built, shown under the development badge */
-  devNote: string;
-  /** GitHub repository name under the owner account, or null if none is public */
+  /** Exact repository name under @adwGlitch, or null for pure hardware/R&D concepts */
   repo: string | null;
-  stack: string[];
-  /** lowercase topic tags used for "currently exploring" links and filtering */
-  tags: string[];
-
+  /** Verified GitHub repository URL when repoAccessible is true; null otherwise */
+  githubUrl: string | null;
+  /** False when the repository is private, unlisted, or concept-only without public repo access */
+  repoAccessible: boolean;
+  /** Shown when a public GitHub URL is not yet available or verified */
+  repoPlaceholder: string;
+  /** Concise short description */
+  tagline: string;
+  /** Full project overview */
   overview: string;
-  problem?: string;
+  category: ProjectCategoryId;
+  featured: boolean;
+  /** Deterministic ordering among featured builds (1..8) */
+  featuredRank?: number;
+  stack: string[];
+  /** Lowercase topic tags used for filtering and interest links */
+  tags: string[];
+  status: Status;
+  statusSummary: string;
+  contribution: string;
+  attribution?: ProjectAttribution;
+  /** External deployment URL strictly when live availability has been verified */
+  demoUrl?: string | null;
+  screenshots?: Screenshot[];
+  screenshotsPlaceholder: string;
+  thumbnail: ProjectThumbnail;
+  /** Empty repos on GitHub are hidden from the default Explorer view */
+  isEmptyRepo?: boolean;
+  /** Explicit review reason when status === "NEEDS REVIEW" */
+  reviewReason?: string;
+  problem: string;
   solution?: string;
   features?: string[];
   howItWorks?: string[];
-  /** rows of nodes; every row connects to the next with arrows */
-  architecture?: string[][];
-  contribution?: string;
-  challenges?: Challenge[];
-  future?: string[];
-  /** verifiable facts (line counts, test counts, dates). Never estimates. */
+  /** Rows of nodes; every row connects to the next with arrows */
+  architecture: string[][];
   facts?: Fact[];
-  screenshots?: Screenshot[];
-  demo: Demo;
-  /** what was actually run/tested when this entry was written, with date */
-  verification: string;
-  needs?: string[];
-  runLocally?: string[];
-  /** repository is a placeholder or the write-up is based on documents, not source */
+  future?: string[];
   note?: string;
 }

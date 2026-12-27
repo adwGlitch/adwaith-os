@@ -1,20 +1,22 @@
 import { profile } from "@/data/profile";
-import { demoSubject, otherProjects, projectBySlug, projects, runnableDemos } from "@/data/projects";
+import { featuredProjects, projectByRepo, projectBySlug, projects, visibleProjects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
-import { APPS, appById, appByPath } from "@/lib/apps-meta";
+import { journeyMilestones } from "@/data/journey";
+import { APPS, HIDDEN_APP_IDS, appById, appByPath } from "@/lib/apps-meta";
 import type { SiteStats } from "@/lib/github-stats";
+import { osName, osVersion } from "@/lib/site";
 
 export interface TermLine {
   text: string;
   kind?: "out" | "err" | "dim" | "accent" | "ok";
-  /** renders the line as a link */
   href?: string;
 }
 
 export type TermEffect =
   | { type: "open"; target: string; props?: Record<string, unknown> }
   | { type: "clear" }
-  | { type: "effect"; name: "bsod" | "matrix" }
+  | { type: "effect"; name: "bsod" | "matrix" | "shutdown" | "restart" }
+  | { type: "wallpaper"; name: "silicon" | "slate" | "schematic" | "horizon" }
   | { type: "close" };
 
 export interface TermResult {
@@ -26,109 +28,132 @@ export interface TermContext {
   stats: SiteStats;
   history: string[];
   now: Date;
-  /** ms since the terminal opened */
   uptimeMs: number;
 }
 
-export const PROMPT = "C:\\DHIRAJ>";
+export const PROMPT = "C:\\ADWAITH>";
 
 const out = (text: string, kind: TermLine["kind"] = "out"): TermLine => ({ text, kind });
 const blank = (): TermLine => out("");
 
 const HELP: Array<[string, string]> = [
-  ["help", "list commands"],
-  ["about", "who I am"],
-  ["projects", "list my projects (open <name> to read one)"],
-  ["skills", "skills, grouped"],
-  ["github", "GitHub profile and repo counts"],
-  ["resume", "open the resume"],
-  ["contact", "how to reach me"],
-  ["whoami", "current user"],
-  ["status", "system status"],
-  ["neofetch", "system summary"],
-  ["open <name>", "open an app or project window"],
-  ["run <project>", "launch a project's live demo, if it has one"],
-  ["cat <file>", "read a file (try: about.md)"],
-  ["ls / dir", "list files"],
-  ["history", "previous commands"],
-  ["clear", "clear the screen (Ctrl+L)"],
+  ["help", "list available commands"],
+  ["whoami", "owner identity, affiliations & leadership"],
+  ["about", "open ABOUT.exe & print bio summary"],
+  ["projects", "open PROJECTS.exe & list flagship systems"],
+  ["skills", "open SKILLS.exe & print skill domains"],
+  ["journey", "open JOURNEY.exe & print milestones"],
+  ["github", "open GITHUB.exe & show @adwGlitch stats"],
+  ["resume", "open RESUME.exe"],
+  ["contact", "open CONTACT.exe & print public links"],
+  ["neofetch", "ADWAITH.OS system summary"],
+  ["date", "current date and time"],
+  ["open <app>", "launch any application or project window"],
+  ["clear", "clear terminal output (Ctrl+L)"],
+  ["ls / cat", "inspect virtual workspace files"],
+  ["theme <name>", "switch wallpaper (silicon|slate|schematic|horizon)"],
+  ["snake / coffee", "fun extras & hidden mini-game"],
 ];
 
 const LETTERS: Record<string, string[]> = {
-  D: [" ____  ", "|  _ \\ ", "| | | |", "| |_| |", "|____/ "],
-  H: [" _   _ ", "| | | |", "| |_| |", "|  _  |", "|_| |_|"],
-  I: [" ___ ", "|_ _|", " | | ", " | | ", "|___|"],
-  R: [" ____  ", "|  _ \\ ", "| |_) |", "|  _ < ", "|_| \\_\\"],
   A: ["    _    ", "   / \\   ", "  / _ \\  ", " / ___ \\ ", "/_/   \\_\\"],
-  J: ["     _ ", "    | |", " _  | |", "| |_| |", " \\___/ "],
+  D: [" ____  ", "|  _ \\ ", "| | | |", "| |_| |", "|____/ "],
+  W: ["__        __", "\\ \\      / /", " \\ \\ /\\ / / ", "  \\ V  V /  ", "   \\_/\\_/   "],
+  I: [" ___ ", "|_ _|", " | | ", " | | ", "|___|"],
+  T: [" _____ ", "|_   _|", "  | |  ", "  | |  ", "  |_|  "],
+  H: [" _   _ ", "| | | |", "| |_| |", "|  _  |", "|_| |_|"],
 };
+
 export const BANNER: string[] = Array.from({ length: 5 }, (_, row) =>
-  [...("DHIRAJ")].map((ch) => LETTERS[ch][row]).join(" "),
+  [..."ADWAITH"].map((ch) => LETTERS[ch][row]).join(" "),
 );
 
-const FILES = ["about.md", "skills.txt", "contact.txt", "resume.pdf", "projects\\"];
+const FILES = ["about.md", "skills.txt", "contact.txt", "affiliations.txt", "projects\\"];
 
 const aboutLines = (): TermLine[] => [
   out(`${profile.displayName} — ${profile.role}`, "accent"),
-  out(`${profile.status}, ${profile.location}.`),
-  out(profile.summary),
-  out(`Interested in: ${profile.interests.join(", ")}.`),
+  out(`${profile.status} · ${profile.institution}`),
+  out(profile.introQuote),
+  out(`Leadership: ${profile.leadership.map((l) => l.title).join(" · ")}`, "dim"),
 ];
 
 const skillsLines = (): TermLine[] =>
   skillGroups.flatMap((g) => [
     out(g.group, "accent"),
-    out("  " + g.skills.map((s) => (s.level === "used" ? s.name : `${s.name} (familiar)`)).join(", ")),
+    out("  " + g.skills.map((s) => s.name).join(", ")),
   ]);
 
 const contactLines = (): TermLine[] => [
-  out("Let's build something.", "accent"),
-  { text: `email     ${profile.email}`, kind: "out", href: `mailto:${profile.email}` },
+  out("ADWAITH.OS Contact Endpoints", "accent"),
   { text: `github    ${profile.github.url}`, kind: "out", href: profile.github.url },
   { text: `linkedin  ${profile.linkedin}`, kind: "out", href: profile.linkedin },
-  { text: `blog      ${profile.blog.url}`, kind: "out", href: profile.blog.url },
+  out(`email     ${profile.email ?? profile.emailPlaceholder}`, "dim"),
 ];
 
 function projectLines(slug: string): TermLine[] | null {
-  const p = projectBySlug(slug);
+  const p = projectBySlug(slug) ?? projectByRepo(slug);
   if (!p) return null;
   return [
-    out(`${p.exe}  [${p.status}]${p.development === "ai-assisted" ? "  [AI-ASSISTED]" : ""}`, "accent"),
+    out(`${p.exe}  [${p.status}]`, "accent"),
     out(p.tagline),
     out(`stack: ${p.stack.join(", ")}`, "dim"),
-    out(p.repo ? `repo:  https://github.com/${profile.github.user}/${p.repo}` : "repo:  none published", "dim"),
-    out(`type: open ${p.slug}   to open the full write-up`, "dim"),
+    out(p.repoAccessible && p.githubUrl ? `repo:  ${p.githubUrl}` : `repo:  ${p.repoPlaceholder}`, "dim"),
+    ...(p.demoUrl ? [out(`demo:  ${p.demoUrl}`, "ok")] : []),
+    out(`type: open ${p.slug}   to launch ${p.exe}`, "dim"),
   ];
 }
 
-/** Resolve a user-typed name to a window target, or null if it does not exist. */
+/** Resolve a typed name to an application or project window target, excluding hidden easter eggs. */
 export function resolveOpenTarget(name: string): string | null {
   const n = name.toLowerCase().replace(/\.exe$/, "").replace(/^\/+/, "");
   if (!n) return null;
+  if (n === "dermaassist" && projectBySlug("dermaai")) return "project:dermaai";
   if (projectBySlug(n)) return `project:${n}`;
-  const byName = projects.find((p) => p.name.toLowerCase().replace(/\s+/g, "") === n.replace(/\s+/g, ""));
+  const byRepo = projectByRepo(n);
+  if (byRepo) return `project:${byRepo.slug}`;
+  const byName = projects.find(
+    (p) => p.name.toLowerCase().replace(/[\s-]+/g, "") === n.replace(/[\s-]+/g, ""),
+  );
   if (byName) return `project:${byName.slug}`;
-  // a smaller repository that has a demo has no write-up window: open its demo
-  if (otherProjects.some((o) => o.slug === n && o.demo)) return `demo:${n}`;
+
   const alias: Record<string, string> = {
-    run: "playground",
-    "run-my-projects": "playground",
     sysinfo: "sysinfo",
     system: "sysinfo",
+    system_info: "sysinfo",
+    "system-info": "sysinfo",
     "my-computer": "sysinfo",
-    mycomputer: "sysinfo",
     me: "about",
-    blog: "blog",
-    log: "blog",
     "how-i-build": "howibuild",
+    how_i_build: "howibuild",
     "recycle-bin": "recycle",
+    recyclebin: "recycle",
+    bin: "recycle",
+    explorer: "files",
+    file: "files",
+    note: "notes",
+    calc: "calculator",
+    cal: "calendar",
+    tasks: "taskmgr",
+    "task-manager": "taskmgr",
+    taskmanager: "taskmgr",
+    config: "settings",
+    "2048": "game2048",
+    game: "games",
+    games: "games",
   };
   if (alias[n]) return alias[n];
-  if (appById(n) && n !== "hidden") return n;
+  if (appById(n) && !HIDDEN_APP_IDS.has(n)) return n;
   const byPath = appByPath(n);
-  if (byPath && byPath.id !== "hidden") return byPath.id;
+  if (byPath && !HIDDEN_APP_IDS.has(byPath.id)) return byPath.id;
   return null;
 }
+
+const FORTUNES = [
+  "Every circuit tells a story. Every line of code builds a system.",
+  "Ground truth beats synthetic certainty — validate sensors, models, and assumptions.",
+  "Hardware meets intelligence when constraints are treated as design inputs.",
+  "Tip: Right-click the desktop to switch wallpapers or inspect properties.",
+];
 
 export function execute(raw: string, ctx: TermContext): TermResult {
   const input = raw.trim();
@@ -137,10 +162,12 @@ export function execute(raw: string, ctx: TermContext): TermResult {
   const cmd = cmdRaw.toLowerCase();
   const rest = args.join(" ");
 
-  // rm -rf /  (and friends) → the classic mistake
-  if (/^rm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(\/|\*|~|\/\*)\s*$/i.test(input) || /^del\s+\/s\s+\/q\s+c:\\?\s*$/i.test(input)) {
+  if (
+    /^rm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(\/|\*|~|\/\*)\s*$/i.test(input) ||
+    /^del\s+\/s\s+\/q\s+c:\\?\s*$/i.test(input)
+  ) {
     return {
-      lines: [out("removing /usr, /home, /portfolio …", "err")],
+      lines: [out("removing /sys/ece, /ai/weights, /adwaith.os …", "err")],
       effects: [{ type: "effect", name: "bsod" }],
     };
   }
@@ -151,107 +178,144 @@ export function execute(raw: string, ctx: TermContext): TermResult {
       const w = Math.max(...HELP.map(([c]) => c.length)) + 2;
       return {
         lines: [
-          out("Commands:", "accent"),
+          out(`${osName} Shell Commands:`, "accent"),
           ...HELP.map(([c, d]) => out(`  ${c.padEnd(w)}${d}`)),
           blank(),
-          out("Tip: Tab completes, ↑/↓ recalls history.", "dim"),
+          out("Tip: Tab completes commands/apps, ↑/↓ navigates history.", "dim"),
         ],
       };
     }
 
-    case "about":
-      return { lines: aboutLines() };
-
-    case "projects": {
-      const w = Math.max(...projects.map((p) => p.slug.length)) + 2;
+    case "whoami":
       return {
         lines: [
-          out(`${projects.length} projects written up (${ctx.stats.originalRepos} public repos on GitHub):`, "accent"),
-          ...projects.map((p) => out(`  ${p.slug.padEnd(w)}${p.status.padEnd(13)}${p.name}`)),
+          out("adwaith@adwaith-os", "accent"),
+          out(`${profile.name} — ${profile.status}`),
+          out(`Institution:  ${profile.institution}`),
+          out(`Leadership:   ${profile.leadership.map((l) => l.title).join(" · ")}`),
+          out(`Affiliations: ${profile.affiliations.map((a) => a.name).join(" · ")}`),
+        ],
+      };
+
+    case "about":
+      return {
+        lines: [...aboutLines(), out("Launching ABOUT.exe …", "ok")],
+        effects: [{ type: "open", target: "about" }],
+      };
+
+    case "projects": {
+      const w = Math.max(...featuredProjects.map((p) => p.slug.length)) + 2;
+      const other = visibleProjects.filter((p) => !p.featured);
+      return {
+        lines: [
+          out(`Featured Builds (${featuredProjects.length}) · Launching PROJECTS.exe …`, "accent"),
+          ...featuredProjects.map((p) => out(`  ${p.slug.padEnd(w)}${p.status.padEnd(16)}${p.name}`)),
           ...(args.includes("--all") || args.includes("-a")
             ? [
                 blank(),
-                out("Smaller repositories (run <name> opens the ones marked DEMO):", "accent"),
-                ...otherProjects.map((o) => out(`  ${o.slug.padEnd(w + 12)}${o.status.padEnd(13)}${o.name}`, "dim")),
+                out(`Additional Cataloged Projects (${other.length}):`, "accent"),
+                ...other.map((o) => out(`  ${o.slug.padEnd(w + 6)}${o.status.padEnd(16)}${o.name}`, "dim")),
               ]
-            : [out("  (projects --all lists the smaller repositories too)", "dim")]),
-          blank(),
-          out("open <name> opens one. Example: open scoutlens", "dim"),
+            : [out("  (try: projects --all, or open <slug|repo> to inspect any project window)", "dim")]),
         ],
+        effects: [{ type: "open", target: "projects" }],
       };
     }
 
     case "skills":
-      return { lines: skillsLines() };
+      return {
+        lines: [...skillsLines(), out("Launching SKILLS.exe …", "ok")],
+        effects: [{ type: "open", target: "skills" }],
+      };
+
+    case "journey":
+      return {
+        lines: [
+          out("Milestones & Timeline — Launching JOURNEY.exe …", "accent"),
+          ...journeyMilestones.map((m) => out(`  • ${m.title} (${m.organization})`)),
+        ],
+        effects: [{ type: "open", target: "journey" }],
+      };
 
     case "github": {
       const langs = ctx.stats.languages.slice(0, 4).map(([l, n]) => `${l} (${n})`).join(", ");
       return {
         lines: [
           { text: profile.github.url, kind: "accent", href: profile.github.url },
-          out(`${ctx.stats.originalRepos} original public repositories, ${ctx.stats.forks} fork — from the GitHub API`),
-          out(`top languages by repo: ${langs}`, "dim"),
-          out("open github   opens the GitHub window", "dim"),
+          out(`${ctx.stats.originalRepos} original public repos, ${ctx.stats.forks} fork — synced from GitHub API`),
+          out(`Top languages: ${langs}`, "dim"),
+          out("Launching GITHUB.exe …", "ok"),
         ],
+        effects: [{ type: "open", target: "github" }],
       };
     }
 
     case "resume":
-      return { lines: [out("Opening Resume.exe …", "ok")], effects: [{ type: "open", target: "resume" }] };
+      return {
+        lines: [out("Launching RESUME.exe …", "ok")],
+        effects: [{ type: "open", target: "resume" }],
+      };
 
     case "contact":
-      return { lines: contactLines() };
+      return {
+        lines: [...contactLines(), out("Launching CONTACT.exe …", "ok")],
+        effects: [{ type: "open", target: "contact" }],
+      };
+
+    case "welcome":
+      return {
+        lines: [out("Launching WELCOME.exe …", "ok")],
+        effects: [{ type: "open", target: "welcome" }],
+      };
+
+    case "sysinfo":
+      return {
+        lines: [out("Launching SYSTEM_INFO.exe …", "ok")],
+        effects: [{ type: "open", target: "sysinfo" }],
+      };
 
     case "clear":
     case "cls":
       return { lines: [], effects: [{ type: "clear" }] };
 
-    case "whoami":
-      return {
-        lines: [out("dhiraj@portfolio", "accent"), blank(), out("AI / Software Engineering Student"), out("Hyderabad, India")],
-      };
-
-    case "status": {
-      const live = runnableDemos().length;
-      return {
-        lines: [
-          out("DhirajOS status", "accent"),
-          out(`  system        online`),
-          out(`  uptime        ${Math.max(1, Math.round(ctx.uptimeMs / 1000))}s in this terminal`),
-          out(`  projects      ${projects.length} written up, ${live} demos you can run in the browser`),
-          out(`  github        ${ctx.stats.originalRepos} public repos (snapshot ${ctx.stats.generatedAt.slice(0, 10)})`),
-          out(`  sound         see the speaker in the tray`, "dim"),
-        ],
-      };
-    }
-
     case "neofetch": {
       const info: Array<[string, string]> = [
-        ["OS", "DhirajOS"],
+        ["OS", `${osName} v${osVersion}`],
+        ["Host", profile.institution],
+        ["Owner", profile.name],
         ["Role", profile.role],
-        ["Location", "Hyderabad"],
-        ["Languages", "Python, Java, SQL"],
-        ["UI", "Streamlit"],
-        ["Focus", "AI / Backend / GenAI"],
-        ["Projects", `${ctx.stats.originalRepos} public repos · ${projects.length} written up`],
-        ["GitHub", `github.com/${profile.github.user}`],
+        ["Lead", "IEDC IPR & Research Lead · IEEE IAS Vice Chair"],
+        ["Domains", "Embedded/IoT · AI/ML · Robotics · Signal Processing"],
+        ["GitHub", `@${profile.github.user} (${ctx.stats.originalRepos} public repos)`],
+        ["Shell", "ADWAITH.OS Command Interpreter"],
       ];
       return {
         lines: [
           ...BANNER.map((l) => out(l, "accent")),
           blank(),
-          ...info.map(([k, v]) => out(`${(k + ":").padEnd(11)}${v}`)),
+          ...info.map(([k, v]) => out(`${(k + ":").padEnd(10)}${v}`)),
           blank(),
-          out("psst… try ↑ ↑ ↓ ↓ ← → ← → B A", "dim"),
+          out("Hint: try ↑ ↑ ↓ ↓ ← → ← → B A on the desktop, or type `snake`.", "dim"),
         ],
       };
     }
 
+    case "status":
+      return {
+        lines: [
+          out(`${osName} Status`, "accent"),
+          out(`  version   v${osVersion}`),
+          out(`  uptime    ${Math.max(1, Math.round(ctx.uptimeMs / 1000))}s in terminal`),
+          out(`  projects  ${featuredProjects.length} featured · ${visibleProjects.length} cataloged projects`),
+          out(`  github    ${ctx.stats.originalRepos} original repos (snapshot ${ctx.stats.generatedAt.slice(0, 10)})`),
+        ],
+      };
+
     case "ls":
     case "dir": {
       const all = args.includes("-a") || args.includes("-la") || args.includes("/a");
-      const files = all ? [...FILES, ".secret"] : FILES;
-      return { lines: [out(" Directory of C:\\DHIRAJ", "dim"), blank(), ...files.map((f) => out("  " + f))] };
+      const files = all ? [...FILES, ".secret", ".arcade"] : FILES;
+      return { lines: [out(" Directory of C:\\ADWAITH", "dim"), blank(), ...files.map((f) => out("  " + f))] };
     }
 
     case "cat":
@@ -261,9 +325,31 @@ export function execute(raw: string, ctx: TermContext): TermResult {
       if (f === "about.md") return { lines: aboutLines() };
       if (f === "skills.txt") return { lines: skillsLines() };
       if (f === "contact.txt") return { lines: contactLines() };
-      if (f === "resume.pdf") return { lines: [out("resume.pdf is a binary file. Try: resume", "err")] };
-      if (f === ".secret")
-        return { lines: [out("You found it.", "ok"), out("Type the Konami code — ↑ ↑ ↓ ↓ ← → ← → B A — with the desktop focused.", "accent")] };
+      if (f === "affiliations.txt") {
+        return {
+          lines: [
+            out("Affiliations & Leadership", "accent"),
+            ...profile.affiliations.map((a) => out(`  • ${a.name} — ${a.detail}`)),
+            ...profile.leadership.map((l) => out(`  ★ ${l.title} (${l.org})`, "ok")),
+          ],
+        };
+      }
+      if (f === ".secret") {
+        return {
+          lines: [
+            out("Classified note found.", "ok"),
+            out("Enter ↑ ↑ ↓ ↓ ← → ← → B A on the desktop (outside inputs) or inspect Recycle Bin.", "accent"),
+          ],
+        };
+      }
+      if (f === ".arcade") {
+        return {
+          lines: [
+            out("Hidden ROM detected: CHIP_SNAKE.exe", "ok"),
+            out("Type `snake` or `game` to boot it.", "accent"),
+          ],
+        };
+      }
       const slug = f.replace(/^projects[\\/]/, "").replace(/\.md$/, "");
       const pl = projectLines(slug);
       if (pl) return { lines: pl };
@@ -272,23 +358,37 @@ export function execute(raw: string, ctx: TermContext): TermResult {
 
     case "open":
     case "start": {
-      if (!rest) return { lines: [out("usage: open <app or project>   (try: open scoutlens, open about)", "err")] };
+      if (!rest) {
+        return { lines: [out("usage: open <app or project>   (e.g. open flowroute, open about, open skills)", "err")] };
+      }
       const target = resolveOpenTarget(rest);
-      if (!target) return { lines: [out(`404: project not found: ${rest}`, "err"), out("type projects to see what exists", "dim")] };
+      if (!target) {
+        return {
+          lines: [out(`404: application or project not found: ${rest}`, "err"), out("Type `help` or `projects` to list targets.", "dim")],
+        };
+      }
       return { lines: [out(`Opening ${rest} …`, "ok")], effects: [{ type: "open", target }] };
     }
 
-    case "run": {
-      if (!rest) return { lines: [out("usage: run <project>", "err")] };
-      const p = demoSubject(rest.toLowerCase().replace(/\.exe$/, ""));
-      if (!p) return { lines: [out(`404: project not found: ${rest}`, "err"), out("projects --all lists every name", "dim")] };
-      if (p.demo.kind === "embed" && p.demo.url)
-        return { lines: [out(`Launching ${p.exe} …`, "ok")], effects: [{ type: "open", target: `demo:${p.slug}` }] };
-      return {
-        lines: [out(`${p.name} has no hosted demo.`, "err"), out(p.demo.note, "dim"), out(`opening its write-up instead …`, "dim")],
-        effects: [{ type: "open", target: `project:${p.slug}` }],
-      };
+    case "theme":
+    case "wallpaper": {
+      const choice = (args[0] ?? "").toLowerCase();
+      if (choice === "silicon" || choice === "slate" || choice === "schematic" || choice === "horizon") {
+        return {
+          lines: [out(`Switching desktop wallpaper to '${choice}' …`, "ok")],
+          effects: [{ type: "wallpaper", name: choice }],
+        };
+      }
+      return { lines: [out("usage: theme <silicon|slate|schematic|horizon>", "err")] };
     }
+
+    case "snake":
+    case "game":
+    case "arcade":
+      return {
+        lines: [out("Booting hidden mini-game CHIP_SNAKE.exe …", "ok")],
+        effects: [{ type: "open", target: "snake" }],
+      };
 
     case "date":
       return { lines: [out(ctx.now.toString())] };
@@ -297,26 +397,56 @@ export function execute(raw: string, ctx: TermContext): TermResult {
       return { lines: [out(rest)] };
 
     case "history":
-      return { lines: ctx.history.length ? ctx.history.map((h, i) => out(`  ${String(i + 1).padStart(3)}  ${h}`)) : [out("(empty)", "dim")] };
+      return {
+        lines: ctx.history.length
+          ? ctx.history.map((h, i) => out(`  ${String(i + 1).padStart(3)}  ${h}`))
+          : [out("(empty)", "dim")],
+      };
 
     case "sudo":
-      return { lines: [out("dhiraj is not in the sudoers file. This incident will be reported to nobody.", "err")] };
+      return { lines: [out("adwaith is not in the sudoers file. Try asking nicely with `coffee`.", "err")] };
 
     case "matrix":
-      return { lines: [out("Follow the white rabbit …", "ok")], effects: [{ type: "effect", name: "matrix" }] };
+      return { lines: [out("Entering signal matrix …", "ok")], effects: [{ type: "effect", name: "matrix" }] };
 
     case "bsod":
-      return { lines: [out("You asked for it.", "err")], effects: [{ type: "effect", name: "bsod" }] };
+      return { lines: [out("Simulating fatal kernel panic …", "err")], effects: [{ type: "effect", name: "bsod" }] };
 
     case "konami":
-      return { lines: [out("↑ ↑ ↓ ↓ ← → ← → B A", "accent"), out("(press them with the desktop focused, not while typing here)", "dim")] };
+      return {
+        lines: [
+          out("↑ ↑ ↓ ↓ ← → ← → B A", "accent"),
+          out("(Press while focused on the desktop, not inside a text field.)", "dim"),
+        ],
+      };
 
     case "coffee":
-      return { lines: [out("☕ brewing … 418: I'm a teapot", "ok")] };
+      return { lines: [out("☕ 418 I'm a teapot — hardware lab espresso queue ready.", "ok")] };
+
+    case "ping":
+      return {
+        lines: [
+          out(`PING ${args[0] || "esp32-node.local"}: 32 bytes of telemetry`),
+          out("Reply from sensor-node: time=4ms TTL=64 — link nominal.", "ok"),
+        ],
+      };
+
+    case "shutdown":
+    case "poweroff":
+      return { lines: [out("Shutting down desktop services …", "accent")], effects: [{ type: "effect", name: "shutdown" }] };
+
+    case "reboot":
+    case "restart":
+      return { lines: [out("Restarting ADWAITH.OS …", "accent")], effects: [{ type: "effect", name: "restart" }] };
+
+    case "fortune": {
+      const idx = Math.abs(Math.floor(ctx.now.getSeconds() + ctx.history.length)) % FORTUNES.length;
+      return { lines: [out(FORTUNES[idx], "accent")] };
+    }
 
     case "exit":
     case "quit":
-      return { lines: [out("logout", "dim")], effects: [{ type: "close" }] };
+      return { lines: [out("Session terminated.", "dim")], effects: [{ type: "close" }] };
 
     case "man":
       return { lines: [out(rest ? `No manual entry for ${rest}. Try: help` : "What manual page do you want? Try: help", "err")] };
@@ -326,9 +456,33 @@ export function execute(raw: string, ctx: TermContext): TermResult {
   }
 }
 
-const TOP_LEVEL = ["help", "about", "projects", "skills", "github", "resume", "contact", "clear", "whoami", "status", "neofetch", "open", "run", "cat", "ls", "dir", "date", "echo", "history", "exit"];
+const TOP_LEVEL = [
+  "help",
+  "whoami",
+  "about",
+  "projects",
+  "skills",
+  "journey",
+  "github",
+  "resume",
+  "contact",
+  "clear",
+  "neofetch",
+  "date",
+  "open",
+  "cat",
+  "ls",
+  "theme",
+  "status",
+  "history",
+  "ping",
+  "fortune",
+  "reboot",
+  "shutdown",
+  "exit",
+];
 
-/** Tab completion: command names first, then project/app names after open/run/cat. */
+/** Tab completion for commands, open targets, themes, and files. */
 export function complete(input: string): string[] {
   const parts = input.replace(/^\s+/, "").split(/\s+/);
   if (parts.length <= 1) {
@@ -338,10 +492,17 @@ export function complete(input: string): string[] {
   const cmd = parts[0].toLowerCase();
   const p = (parts[parts.length - 1] ?? "").toLowerCase();
   if (cmd === "open" || cmd === "start") {
-    const names = [...projects.map((x) => x.slug), ...APPS.filter((a) => a.id !== "hidden").map((a) => a.path)];
+    const names = [
+      ...projects.map((x) => x.slug),
+      ...APPS.filter((a) => !HIDDEN_APP_IDS.has(a.id)).map((a) => a.path),
+    ];
     return [...new Set(names)].filter((n) => n.startsWith(p));
   }
-  if (cmd === "run") return projects.map((x) => x.slug).filter((n) => n.startsWith(p));
-  if (cmd === "cat") return [...FILES.map((f) => f.replace("\\", "")), ...projects.map((x) => x.slug)].filter((n) => n.startsWith(p));
+  if (cmd === "theme" || cmd === "wallpaper") {
+    return ["silicon", "slate", "schematic", "horizon"].filter((w) => w.startsWith(p));
+  }
+  if (cmd === "cat") {
+    return [...FILES.map((f) => f.replace("\\", "")), ...projects.map((x) => x.slug)].filter((n) => n.startsWith(p));
+  }
   return [];
 }

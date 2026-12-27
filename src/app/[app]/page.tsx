@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Os } from "@/components/os/Os";
 import { SeoOutline } from "@/components/SeoOutline";
-import { APPS, appByPath } from "@/lib/apps-meta";
+import { APPS, HIDDEN_APP_IDS, appByPath } from "@/lib/apps-meta";
 import { computeStats } from "@/lib/github-stats";
 
 export const dynamicParams = false;
@@ -20,8 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[app]">): Promise
     title,
     description: meta.blurb,
     alternates: { canonical: `/${meta.path}` },
-    // the hidden project is an easter egg: reachable by URL, not advertised to search engines
-    robots: meta.id === "hidden" ? { index: false, follow: false } : undefined,
+    robots: HIDDEN_APP_IDS.has(meta.id) ? { index: false, follow: false } : undefined,
   };
 }
 

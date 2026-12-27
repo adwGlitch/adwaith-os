@@ -8,6 +8,7 @@ export interface ApiRepo {
   fork: boolean;
   archived: boolean;
   stargazers_count: number;
+  forks_count?: number;
   created_at: string;
   pushed_at: string;
   html_url: string;
@@ -29,6 +30,7 @@ export const mapRepo = (r: ApiRepo): GithubRepo => ({
   fork: r.fork,
   archived: r.archived,
   stars: r.stargazers_count,
+  forks: r.forks_count ?? 0,
   createdAt: r.created_at,
   pushedAt: r.pushed_at,
   url: r.html_url,
@@ -134,6 +136,9 @@ export const LANG_COLORS: Record<string, string> = {
   "Jupyter Notebook": "#DA5B0B",
   TypeScript: "#3178c6",
   JavaScript: "#f1e05a",
+  "C++": "#f34b7d",
+  C: "#555555",
+  Vue: "#41b883",
   Java: "#b07219",
   Astro: "#ff5a03",
   HTML: "#e34c26",

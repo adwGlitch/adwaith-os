@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import type { Development, Status } from "@/data/types";
+import type { Status } from "@/data/types";
 import { PixelIcon } from "@/components/os/PixelIcon";
 import { cn } from "@/lib/cn";
 
@@ -15,32 +15,18 @@ export function StatusPill({ status, className }: { status: Status; className?: 
 }
 
 export const statusHelp: Record<Status, string> = {
-  LIVE: "Deployed and exercised in a browser",
-  DEMO: "Runs online in a limited demo mode (see the note on the project)",
+  CONCEPT: "Architecture and system design concept stage",
+  PROTOTYPE: "Working research or engineering prototype",
+  "IN DEVELOPMENT": "Active engineering build under ongoing iteration",
+  HARDWARE: "Involves physical embedded sensors and hardware",
   "LOCAL ONLY": "Runs locally; not hosted publicly",
-  HARDWARE: "Needs physical hardware",
-  EXPERIMENTAL: "Work in progress or exploratory",
-  ARCHIVED: "Finished learning project, kept for reference",
+  EXPERIMENTAL: "Exploratory engineering build",
+  DEMO: "Interactive demonstration build",
+  LIVE: "Verified live deployment",
+  FORK: "Public fork of an external upstream repository",
+  "NEEDS REVIEW": "Incomplete repository, private access, or attribution under review",
+  ARCHIVED: "Earlier learning build or internship archive kept for reference",
 };
-
-export function DevBadge({ development }: { development: Development }) {
-  if (development === "hand-built") {
-    return (
-      <span className="pill" data-kind="own" title="Written by me. I sometimes asked an LLM for help when I got stuck; the project is not AI-generated.">
-        HAND-BUILT
-      </span>
-    );
-  }
-  if (development !== "ai-assisted") return null;
-  return (
-    <span className="pill" data-kind="ai" title="Built with AI coding tools; disclosed in the repository">
-      <svg width="10" height="10" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        <path fill="currentColor" d="M4 0h2v3h3v2H6v1H4V5H1V3h3z M5 6h1v2h2v2H5z" fillRule="evenodd" />
-      </svg>
-      AI-ASSISTED
-    </span>
-  );
-}
 
 export function Tag({ children }: { children: ReactNode }) {
   return (
@@ -50,10 +36,10 @@ export function Tag({ children }: { children: ReactNode }) {
   );
 }
 
-/** A tag-styled external link (used for repositories that have no write-up window). */
+/** A tag-styled external link (used for GitHub repositories). */
 export function TagLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="pill no-underline hover:bg-[#dbe6ff]" data-kind="tag">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="pill no-underline hover:bg-[#dce6f7]" data-kind="tag">
       {children}
       <span className="sr-only"> (opens GitHub in a new tab)</span>
       <span aria-hidden="true">↗</span>
@@ -78,7 +64,7 @@ export function ExtLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(variant === "link" ? "" : cn("btn", variant === "primary" && "btn-primary"), className)}
+      className={cn(variant === "link" ? "underline underline-offset-2" : cn("btn", variant === "primary" && "btn-primary"), className)}
     >
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
