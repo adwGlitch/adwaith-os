@@ -178,7 +178,7 @@ export function PowerOffScreen({ phase, onPowerOn }: PowerOffScreenProps) {
             boxShadow: powering ? "0 0 8px #4ade80" : "none",
           }}
         />
-        <span>ADWAITH.OS | BUILD 2026</span>
+        <span>ADWAITH.OS</span>
       </footer>
 
       {powering && <div className="crt-wake-flash" aria-hidden="true" />}

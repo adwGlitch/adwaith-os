@@ -18,8 +18,8 @@ interface BootScreenProps {
   onAdvance: (action: PowerAction) => void;
 }
 
-const POST_STEP_MS = 240;
-const KERNEL_STEP_MS = 290;
+const POST_STEP_MS = 180;
+const KERNEL_STEP_MS = 210;
 
 /**
  * Screens 2 & 3 — Simulated BIOS/POST sequence, Kernel & Desktop service loading bar,
@@ -27,7 +27,7 @@ const KERNEL_STEP_MS = 290;
  */
 export function BootScreen({ phase, projectCount, onAdvance }: BootScreenProps) {
   const postLines = [
-    `${osName} BIOS v${osVersion} — Revision ECE-2026-AK`,
+    `${osName} BIOS v${osVersion}`,
     "POST: Verifying virtual workstation memory map... OK",
     "POST: Initializing display adapter & retro window chrome... OK",
     "POST: Detecting input peripherals (Keyboard / Pointer)... OK",
@@ -107,7 +107,7 @@ export function BootScreen({ phase, projectCount, onAdvance }: BootScreenProps) 
     if (phase === "DESKTOP_STARTING") {
       const doneT = window.setTimeout(
         () => onAdvanceRef.current({ type: "STARTUP_DONE" }),
-        reduce ? 140 : 850,
+        reduce ? 120 : 620,
       );
       return () => window.clearTimeout(doneT);
     }

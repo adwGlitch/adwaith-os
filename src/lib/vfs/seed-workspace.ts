@@ -164,10 +164,37 @@ Electronics and Communication Engineering student building intelligent systems a
     parentId: "ws-dir-02",
     content: `# Certifications and Training
 
-*This log intentionally avoids listing unverified certificates or training dates.*
+*Source: LinkedIn profile activity supplied by the user.*  
+*Formal certifications, completed courses, and hands-on bootcamps/workshops are listed separately below. Missing certificate IDs, URLs, or exact dates are marked \`Not provided — verification pending\`.*
 
-## Pending Verification
-- Add verified IEEE, IEDC, Coursera, NPTEL, or workshop certificates here once certificate IDs and dates are confirmed.
+## Formal Certification
+- **Certified Cybersecurity Educator Professional (CCEP)** — Red Team Leaders  
+  - Focus: Cybersecurity fundamentals, threat awareness, secure practices, and cybersecurity education.  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+
+## Completed Courses & Training Programs
+- **Introduction to Modern AI** — Cisco Networking Academy *(course completion, not a formal certification)*  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+- **Apply AI: Analyze Customer Reviews** — Cisco Networking Academy *(course completion, not a formal certification)*  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+- **Faculty Development Program: Future-Ready Teaching Practices** — Centre for Continuing Education (CCE), IIT Mandi  
+  - Focus: Modern learning methodologies, technology-enabled education, and skill-based learning.  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+
+## Bootcamps & Technical Workshops
+- **7-Day Online Embedded Systems Bootcamp** — Fawstech Innovations Pvt. Ltd.  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+- **Board2Build Bootcamp (2-Week Embedded Systems Design)** — IEEE IAS & RAS SBC, CE Kidangoor  
+  - Dates: 17 June – 2 July 2025  
+  - Credential ID / URL: Not provided — verification pending.
+- **3-Day Online Workshop on 3D Printing & Fusion 360** — NoxusDynamics LLP  
+  - Issue Date / Credential ID / URL: Not provided — verification pending.
+- **Figmento — 3-Day Online Figma Workshop** — IEEE SB, CS SBC & WIE SBC, CE Kidangoor  
+  - Dates: 3, 4 & 6 September 2025  
+  - Credential ID / URL: Not provided — verification pending.
+- **Line Follower Robot Workshop** — AURA by Mechatronics RIT & ISTE SC RIT, RIT Kottayam  
+  - Date: 12 September 2025 *(Certificate of Appreciation for participation)*  
+  - Credential ID / URL: Not provided — verification pending.
 
 *Last updated: ${UPDATED}*`,
   },
@@ -369,9 +396,56 @@ Entries distinguish clearly between **Winner / Award**, **Selected**, **Shortlis
     parentId: "ws-dir-05",
     content: `# Awards and Recognition
 
-*No unverified awards or rankings are asserted.*
+*Source: LinkedIn profile activity supplied by the user.*  
+*Participation-only events are tracked separately in \`Competitions_and_Hackathons.md\`.*
 
-Participation in hackathons, workshops, and competitions is logged separately from award recognition. Add verified award titles, issuing organizations, and dates here once documented.
+## Awards & Prizes
+- **3rd Prize — IEDC District Cluster Level Hackathon 2026** *(Team VAZA)*  
+  - Organizer: Kerala Startup Mission (IEDC Startup Summit 2026)  
+  - Work: Health Monitoring Device concept/prototype.  
+  - Exact Date / Certificate ID: Not provided — verification pending.
+- **3rd Prize — Twinkling Tunes (Circuit Simulation Competition)**  
+  - Organizer: Illuminate by µLearn  
+  - Work: Interactive Christmas Tree Lighting Circuit simulation.  
+  - Exact Date / Certificate ID: Not provided — verification pending.
+- **2nd Place — ElectroQuizzest (PELS Day 2025)**  
+  - Organizer: IEEE IAS SBC CE Kidangoor  
+  - Topic: Power Generation: From Coal to Solar.  
+  - Exact Date / Certificate ID: Not provided — verification pending.
+- **3rd Position — Astro Comic (Aetherion '25)**  
+  - Organizer: Vyom Space Club (Space Week)  
+  - Exact Date / Certificate ID: Not provided — verification pending.
+
+## Appreciation & Recognition
+- **Certificate of Appreciation — Student Ambassador** — Skillumni  
+  - Basis: Campus leadership, peer collaboration, and skill-development initiatives.  
+  - Exact Date / Certificate ID: Not provided — verification pending.
+
+*Last updated: ${UPDATED}*`,
+  },
+  {
+    id: "ws-f-05-comp",
+    name: "Competitions_and_Hackathons.md",
+    parentId: "ws-dir-05",
+    content: `# Competitions and Hackathons (Participation)
+
+*Source: LinkedIn profile activity supplied by the user.*  
+*This file logs participation separately from awards/prizes.*
+
+- **REV-A-THON 2.0 (Final Phase)** — IEEE RAS SBC, College of Engineering Chengannur  
+  - Role: Participant (Reverse Engineering Robotics Hackathon).  
+  - Exact Date: Not provided — verification pending.
+- **Prototype 2.0 — ADVYKA '26** — IEDC College of Engineering Perumon  
+  - Role: Participant, Team VAZA (Health Monitoring Device).  
+  - Exact Date: Not provided — verification pending.
+- **VIBETHON '25 — Vibe Coding Hackathon** — ENCIDE MACE, Kothamangalam  
+  - Role: Participant (Waste Management Website).  
+  - Exact Date: Not provided — verification pending.
+- **Hack@Home** — IEEE Computer Society SBC CE Perumon  
+  - Role: Participant.  
+  - Exact Date: Not provided — verification pending.
+- **NIDAR 2026–27 (PS3 — VEGAPILOT)** — Team VAZA  
+  - Role: Active team development *(simulation stage; not flight-validated)*.
 
 *Last updated: ${UPDATED}*`,
   },
@@ -538,6 +612,72 @@ Open **\`RESUME.exe\`** or visit \`/resume/print\` for the printable HTML résum
 
 *Last updated: ${UPDATED}*`,
   },
+  {
+    id: "ws-f-08-intern",
+    name: "Internships_and_Experience.md",
+    parentId: "ws-dir-08",
+    content: `# Internships and Experience
+
+*Source: LinkedIn profile activity supplied by the user.*  
+*Missing start/end dates, stipends, or certificate IDs are marked \`Not provided — verification pending\`.*
+
+## Future Interns — Prompt Engineering Internship
+- **Status:** Tasks 1, 2, and 3 completed.
+- **Task 1 — AI Website Copy Generator (Reminderr):** Website content, SEO-friendly copy, prompt engineering docs, GitHub organization.
+- **Task 2 — UGC Ad Content Pack (Reminderr):** UGC ad scripts, social hooks, short-form video concepts, captions/CTAs, prompt evaluation.
+- **Task 3 — AI SEO Blog & Content Cluster Generator (Reminderr):** Keyword research, content strategy, SEO blog, content clusters, internal linking, metadata.
+- **Dates / Credential ID:** Not provided — verification pending.
+
+## Skillumni — Artificial Intelligence Internship & Training Program
+- **Scope:** AI fundamentals, applications & use cases, data analysis & decision-making, problem solving with AI tools.
+- **Dates / Credential ID:** Not provided — verification pending.
+
+## Core Institute of Technology, Kottayam — AICTE-Approved Internship
+- **Project:** Car Parking System (sensor integration, basic automation, practical electronics implementation).
+- **Dates / Credential ID:** Not provided — verification pending.
+
+*Last updated: ${UPDATED}*`,
+  },
+  {
+    id: "ws-f-08-lead",
+    name: "Leadership_and_Responsibilities.md",
+    parentId: "ws-dir-08",
+    content: `# Leadership and Responsibilities
+
+*Source: LinkedIn profile activity supplied by the user.*
+
+- **IEEE IAS Student Branch, CE Kidangoor — Vice Chair** *(EXECOM 2026)*  
+  - Technical activities, industry engagement, student competitions, and collaborative learning.
+- **IEDC College of Engineering Kidangoor — IPR & Research Lead** *(EXECOM 2026)*  
+  - Innovation culture, research-driven initiatives, and intellectual property awareness.
+- **VAZA — Co-Founder**  
+  - Collaborative engineering & hackathon team building IoT, embedded, and AI-driven prototypes.
+
+*Exact term start/end dates: Not provided — verification pending.*
+
+*Last updated: ${UPDATED}*`,
+  },
+  {
+    id: "ws-f-08-work",
+    name: "Workshops_and_Professional_Development.md",
+    parentId: "ws-dir-08",
+    content: `# Workshops and Professional Development
+
+*Source: LinkedIn profile activity supplied by the user.*  
+*Attendance and participation are logged separately from awards and formal certifications.*
+
+- **IEDC Startup Summit 2026** — Attendee (Kerala Startup Mission)
+- **Droneverse (RoboIgnite)** — Participant (IEEE RAS SBC RIT & IEEE RAS Kerala Chapter)
+- **TechFuse 2025 — Verilog HDL** — Participant (IEEE SPS SBC RIT, Kottayam)
+- **Inside ML — Learn How Machines Learn** — National Level Webinar Participant (IEEE SB, Mohandas College of Engineering & Technology)
+- **Arduino Workshop & Stock Market & Trading Workshop (Lumiere '25)** — Participant (CE Kidangoor, 7–8 March 2025)
+- **Board2Build Bootcamp** — IEEE IAS & RAS SBC CE Kidangoor (17 June – 2 July 2025)
+- **3-Day 3D Printing & Fusion 360 Workshop** — NoxusDynamics LLP
+- **Figmento — 3-Day Figma Workshop** — IEEE SB, CS SBC & WIE SBC CE Kidangoor (3, 4 & 6 September 2025)
+- **Line Follower Robot Workshop (AURA)** — Mechatronics RIT & ISTE SC RIT (12 September 2025)
+
+*Last updated: ${UPDATED}*`,
+  },
 
   // 09_ADWAITH_OS
   {
@@ -654,6 +794,31 @@ ADWAITH.OS is a local-first, browser-based personal operating system and interac
 *Last updated: ${UPDATED}*`,
   },
 ];
+
+export const WORKSPACE_SEED_VERSION = 2;
+
+/**
+ * Exact v1 baseline strings for documents updated in v2.
+ * Migration upgrades a stored file ONLY if its content still matches the untouched v1 seed,
+ * ensuring user-edited documents are never overwritten.
+ */
+export const V1_UPGRADABLE_CONTENT: Record<string, string> = {
+  "ws-f-02-cert": `# Certifications and Training
+
+*This log intentionally avoids listing unverified certificates or training dates.*
+
+## Pending Verification
+- Add verified IEEE, IEDC, Coursera, NPTEL, or workshop certificates here once certificate IDs and dates are confirmed.
+
+*Last updated: ${UPDATED}*`,
+  "ws-f-05-awards": `# Awards and Recognition
+
+*No unverified awards or rankings are asserted.*
+
+Participation in hackathons, workshops, and competitions is logged separately from award recognition. Add verified award titles, issuing organizations, and dates here once documented.
+
+*Last updated: ${UPDATED}*`,
+};
 
 export function buildWorkspaceNodes(now: number): VfsNode[] {
   const folders: VfsNode[] = WORKSPACE_FOLDERS.map((f) => ({

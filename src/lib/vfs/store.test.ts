@@ -9,7 +9,13 @@ import {
   sortNodes,
   type VfsNode,
 } from "./store";
-import { buildWorkspaceNodes, WORKSPACE_FILES, WORKSPACE_FOLDERS } from "./seed-workspace";
+import {
+  buildWorkspaceNodes,
+  V1_UPGRADABLE_CONTENT,
+  WORKSPACE_FILES,
+  WORKSPACE_FOLDERS,
+  WORKSPACE_SEED_VERSION,
+} from "./seed-workspace";
 
 const SAMPLE: VfsNode[] = [
   { id: ROOT_ID, name: "/", parentId: null, kind: "folder", size: 0, createdAt: 1, updatedAt: 1 },
@@ -44,7 +50,9 @@ describe("VFS pure helpers & personal workspace seed", () => {
     const ids = new Set(nodes.map((n) => n.id));
     expect(ids.size).toBe(nodes.length);
     expect(WORKSPACE_FOLDERS).toHaveLength(15);
-    expect(WORKSPACE_FILES.length).toBeGreaterThanOrEqual(40);
+    expect(WORKSPACE_FILES.length).toBe(44);
+    expect(WORKSPACE_SEED_VERSION).toBe(2);
+    expect(Object.keys(V1_UPGRADABLE_CONTENT)).toEqual(["ws-f-02-cert", "ws-f-05-awards"]);
 
     const validParents = new Set(["dir-documents", ...WORKSPACE_FOLDERS.map((f) => f.id)]);
     for (const n of nodes) {
