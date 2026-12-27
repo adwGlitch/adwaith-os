@@ -11,7 +11,19 @@
   --font-pixel: var(--ff-pixel), "Courier New", monospace;
   --font-sans: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--ff-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Centralized typography scale */
+  --text-win-title: 13.5px;
+  --text-app-h1: 20px;
+  --text-section-h2: 14.5px;
+  --text-body: 13.5px;
+  --text-secondary: 12.5px;
+  --text-label: 12.5px;
+  --text-btn: 13px;
+  --text-caption: 11.5px;
 }
 
 :root {
@@ -66,7 +78,7 @@
     margin: 0;
     background: var(--c-desk);
     color: var(--c-ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -138,8 +150,8 @@
     border: 0;
     background: var(--c-face);
     color: var(--c-ink);
-    font-family: var(--font-pixel);
-    font-size: 14px;
+    font-family: var(--font-ui);
+    font-size: var(--text-btn);
     line-height: 1.1;
     text-decoration: none;
     white-space: nowrap;
@@ -379,8 +391,8 @@
     padding: 6px 12px 5px;
     border: 0;
     background: var(--c-face);
-    font-family: var(--font-pixel);
-    font-size: 14px;
+    font-family: var(--font-ui);
+    font-size: var(--text-btn);
     color: var(--c-ink);
     box-shadow:
       inset 1px 1px var(--c-white),
@@ -864,8 +876,8 @@
     border: 0;
     background: transparent;
     text-align: left;
-    font-family: var(--font-pixel);
-    font-size: 14px;
+    font-family: var(--font-ui);
+    font-size: var(--text-btn);
     color: var(--c-ink);
   }
   .ctx-item:hover,
@@ -1306,7 +1318,15 @@ html[data-focus-rings="strong"] :focus-visible {
 }
 
 .win-body {
+  font-family: var(--font-body);
   font-size: calc(1rem * var(--os-font-scale));
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
 }
 
 @media print {

@@ -4,7 +4,7 @@
 export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#1b2838", color: "#141720", fontFamily: "system-ui, sans-serif" }}>
+      <body style={{ margin: 0, background: "#1b2838", color: "#141720", fontFamily: "var(--font-body, sans-serif)" }}>
         <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 16 }}>
           <div role="alertdialog" aria-labelledby="ge" style={{ background: "#c0c0c0", padding: 3, width: "min(460px,100%)", boxShadow: "inset -1px -1px #000, inset 1px 1px #fff" }}>
             <div style={{ background: "linear-gradient(90deg,#0e2554,#245c4b)", color: "#fff", padding: "4px 8px", fontWeight: 700 }}>SYSTEM ERROR</div>
