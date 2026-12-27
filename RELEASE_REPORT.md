@@ -1,6 +1,17 @@
-# ADWAITH.OS — Final Release Report (M6)
+# ADWAITH.OS — Final Release Report (M6 + Post-Release Correction)
 
-> **Release Readiness:** Ready for local/staging review. All five automated verification checks pass (`lint`, `typecheck`, `test`, `contrast`, `build`). No commits or pushes have been made.
+> **Publication Status:** Published to [`https://github.com/adwGlitch/adwaith-os.git`](https://github.com/adwGlitch/adwaith-os.git) on branch `main` (initial release commit `33e908e84ef0b89092b8f23153a2e011cde5805b`, annotated tag `v1.0.0`). Post-release correction removes the obsolete `birthday` audit entry from `src/data/projects.ts` and `src/data/data.test.ts`.
+
+---
+
+## 0. GitHub Publication Record
+
+- **Public Repository:** `https://github.com/adwGlitch/adwaith-os.git`
+- **Default Branch:** `main`
+- **Initial Release Commit (`v1.0.0`):** `33e908e84ef0b89092b8f23153a2e011cde5805b` (`chore(release): publish ADWAITH.OS v1.0.0`)
+- **Existing Tag (unchanged):** `v1.0.0` (annotated tag object `706b07779bcb0b441eda4b2e2c1dd4d41aadb39c`)
+- **Post-Release Correction:** Removed excluded `birthday` entry (`src/data/projects.ts` and `src/data/data.test.ts`) and reconciled release documentation. Tag `v1.0.0` was **not** moved.
+- **GitHub Release Entry:** Ready to be created from existing tag `v1.0.0` on GitHub Releases (not yet created via GitHub UI / API).
 
 ---
 
@@ -83,8 +94,8 @@
 ### Known Limitations & Security/Privacy Notes
 - **Local-only simulation:** No backend, no cloud sync, no host filesystem/shell access. `TASKMGR.exe` CPU/RAM figures are clearly labeled simulated estimates.
 - **Lock Screen:** Client-side convenience overlay only — not strong authentication or a security boundary.
-- **Git remote & uncommitted state:** `origin` still points to `https://github.com/uppadadhiraj/dhiraj-os.git` with uncommitted local changes; no commits or pushes were made.
-- **Legacy audit stub:** `src/data/projects.ts` lines 1464–1482 still contain the `NEEDS REVIEW` audit entry for `slug: "birthday"` (flagged in M0; left unmodified pending explicit removal instruction).
+- **Git remote & publication state:** Published to `https://github.com/adwGlitch/adwaith-os.git` (`main`, tag `v1.0.0`).
+- **Excluded `birthday` entry:** Removed from `src/data/projects.ts` and `src/data/data.test.ts` in the post-release correction commit.
 - **Binary VFS imports:** Full JSON backup omits raw non-text `Blob` contents from `vfs` items (custom wallpaper Blobs *are* Base64-serialized).
 
 ---

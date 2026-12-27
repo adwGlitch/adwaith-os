@@ -1460,27 +1460,6 @@ export const projects: Project[] = [
     architecture: [["Audit Entry: port"], ["Public API Check: 404"], ["Status: NEEDS REVIEW"]],
   }),
 
-  defineProject({
-    slug: "birthday",
-    name: "birthday",
-    exe: "Birthday.exe",
-    repo: "birthday",
-    repoAccessible: false,
-    tagline: "Audit entry (birthday), currently private or unlisted on GitHub — NEEDS REVIEW.",
-    overview:
-      "Identified during the repository audit (@adwGlitch/birthday); returned 404 from public GitHub API, so no unverified details are asserted.",
-    category: "learning-archive",
-    status: "NEEDS REVIEW",
-    statusSummary: "Private or unlisted repository (404 on public API).",
-    stack: ["Archive"],
-    tags: ["web"],
-    contribution: "Logged from repository audit; awaiting public verification.",
-    reviewReason: "adwGlitch/birthday returned 404 on public GitHub API; awaiting visibility verification.",
-    thumbnail: { icon: "folder", badge: "REVIEW", tone: "amber" },
-    problem: "Pending public verification of source repository.",
-    architecture: [["Audit Entry: birthday"], ["Public API Check: 404"], ["Status: NEEDS REVIEW"]],
-  }),
-
   // =========================================================================
   // EMPTY REPOSITORIES (Hidden from default Project Explorer view)
   // =========================================================================

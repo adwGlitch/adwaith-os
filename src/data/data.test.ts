@@ -51,7 +51,6 @@ const REQUIRED_AUDIT_REPOS = [
   "ayurveda",
   "dsp_project",
   "register_web",
-  "birthday",
   "Fitness",
   "FitCare",
   "silent-lip-reader",
