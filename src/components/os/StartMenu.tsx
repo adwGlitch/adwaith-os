@@ -16,14 +16,15 @@ interface StartMenuProps {
   onOpenRun: () => void;
 }
 
-const MAIN_ORDER = ["welcome", "projects", "about", "github", "resume", "contact", "terminal"];
-const PINNED_IDS = ["projects", "terminal", "github", "sysinfo"];
+const MAIN_ORDER = ["welcome", "projects", "files", "notes", "games", "terminal", "settings"];
+const PINNED_IDS = ["projects", "files", "games", "settings"];
 
 export function StartMenu({ onClose, onLock, onRestart, onShutdown, onOpenRun }: StartMenuProps) {
   const { open } = useWm();
   const ref = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [fly, setFly] = useState(false);
+  const [showAllApps, setShowAllApps] = useState(false);
   const [query, setQuery] = useState("");
   const [recentRaw] = usePref(PREF_KEYS.recentApps, "[]");
 
@@ -107,6 +108,7 @@ export function StartMenu({ onClose, onLock, onRestart, onShutdown, onOpenRun }:
   };
 
   const programs = APPS.filter((a) => a.start === "programs");
+  const allPublicApps = APPS.filter((a) => !HIDDEN_APP_IDS.has(a.id));
   const recommended = featuredProjects.slice(0, 3);
 
   return (
@@ -288,6 +290,34 @@ export function StartMenu({ onClose, onLock, onRestart, onShutdown, onOpenRun }:
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              role="menuitem"
+              className="start-item"
+              aria-expanded={showAllApps}
+              onClick={() => setShowAllApps((v) => !v)}
+            >
+              <PixelIcon name="folder" size={20} />
+              <span>{showAllApps ? "Hide All Apps ▴" : `All Apps (${allPublicApps.length}) ▾`}</span>
+            </button>
+
+            {showAllApps && (
+              <div className="mx-1 mb-1 flex flex-col gap-0.5 rounded p-1" style={{ background: "rgba(0,0,0,0.08)" }}>
+                {allPublicApps.map((a) => (
+                  <button
+                    key={`all-${a.id}`}
+                    type="button"
+                    role="menuitem"
+                    className="start-item"
+                    onClick={() => launch(a.id)}
+                  >
+                    <PixelIcon name={a.icon} size={18} />
+                    <span className="truncate">{a.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {recentApps.length > 0 && (
               <>

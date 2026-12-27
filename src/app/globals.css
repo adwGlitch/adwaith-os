@@ -10,6 +10,7 @@
 @theme inline {
   --font-pixel: var(--ff-pixel), "Courier New", monospace;
   --font-sans: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--ff-body), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--ff-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 

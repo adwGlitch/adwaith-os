@@ -122,7 +122,27 @@ function CustomWallpaperThumb({
   );
 }
 
-export function SettingsApp() {
+const VALID_CATS = new Set<CategoryId>([
+  "system",
+  "personalization",
+  "display",
+  "sound",
+  "notifications",
+  "applications",
+  "storage",
+  "privacy",
+  "accessibility",
+  "about",
+]);
+
+const WP_PREVIEW_BG: Record<string, string> = {
+  silicon: "linear-gradient(180deg, #131e2c 0%, #233950 55%, #12272a 100%)",
+  slate: "linear-gradient(135deg, #254454 0%, #1b2838 100%)",
+  schematic: "radial-gradient(circle at 75% 70%, rgba(30,92,69,0.7) 0%, #142336 72%)",
+  horizon: "linear-gradient(180deg, #0d1b33 0%, #1d3d61 52%, #102923 100%)",
+};
+
+export function SettingsApp({ tab }: { tab?: string }) {
   const [settings, patchSettings] = useSettings();
   const [wallpaper, setWallpaper] = usePref(PREF_KEYS.wallpaper, "silicon");
   const [crt, setCrt] = usePref(PREF_KEYS.crt, "on");
@@ -135,7 +155,15 @@ export function SettingsApp() {
   const wmState = useWmState();
   const showDialog = useDialog();
 
-  const [active, setActive] = useState<CategoryId>("personalization");
+  const [active, setActive] = useState<CategoryId>(
+    tab && VALID_CATS.has(tab as CategoryId) ? (tab as CategoryId) : "personalization",
+  );
+  useEffect(() => {
+    if (tab && VALID_CATS.has(tab as CategoryId)) {
+      const t = window.setTimeout(() => setActive(tab as CategoryId), 0);
+      return () => window.clearTimeout(t);
+    }
+  }, [tab]);
   const [search, setSearch] = useState("");
   const [customWalls, setCustomWalls] = useState<StoredWallpaper[]>([]);
   const [wpCollection, setWpCollection] = useState<string>("All");
@@ -701,17 +729,28 @@ export function SettingsApp() {
                         key={w.id}
                         type="button"
                         onClick={() => setWallpaper(w.id)}
-                        className="rounded p-2 text-left"
+                        className="overflow-hidden rounded text-left"
                         style={{
-                          background: isAct ? "rgba(74, 222, 128, 0.14)" : "#161e2a",
+                          background: "#161e2a",
                           border: isAct ? "2px solid var(--os-accent, #4ade80)" : "1px solid #2b3749",
                           color: "#eef2f8",
+                          padding: 0,
                         }}
                       >
-                        <span className="block text-[13px] font-medium">{w.label}</span>
-                        <span className="text-[11px]" style={{ color: "#94a3b8" }}>
-                          {w.category} · {isAct ? "Active" : "Built-in"}
-                        </span>
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            height: 62,
+                            background: WP_PREVIEW_BG[w.id] ?? "#1b2838",
+                            borderBottom: "1px solid rgba(255,255,255,0.08)",
+                          }}
+                        />
+                        <div className="p-2">
+                          <span className="block text-[13px] font-medium">{w.label}</span>
+                          <span className="text-[11px]" style={{ color: isAct ? "var(--os-accent, #4ade80)" : "#94a3b8" }}>
+                            {w.category} · {isAct ? "Active" : "Apply"}
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
