@@ -394,6 +394,7 @@ export function Desktop({ onNotify, onOpenRun, onRestart, onShutdown }: DesktopP
               key={app.id}
               href={`/${app.path}`}
               className="desk-icon"
+              aria-label={app.desktop?.label}
               data-app-id={app.id}
               data-selected={selectedId === app.id ? "true" : undefined}
               data-hero={app.desktop?.hero ? "true" : undefined}
@@ -409,7 +410,16 @@ export function Desktop({ onNotify, onOpenRun, onRestart, onShutdown }: DesktopP
               title={`${app.blurb} (double-click to open, drag to move)`}
             >
               <PixelIcon name={app.icon} size={viewport.mobile ? 48 : cell.art} className="desk-icon-art" />
-              <span className="desk-icon-label">{app.desktop?.label}</span>
+              <span className="desk-icon-label">
+                {app.desktop?.label?.endsWith(".exe") ? (
+                  <>
+                    {app.desktop.label.slice(0, -4)}
+                    <span className="desk-icon-ext">.exe</span>
+                  </>
+                ) : (
+                  app.desktop?.label
+                )}
+              </span>
             </a>
           );
         })}

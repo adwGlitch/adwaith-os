@@ -182,7 +182,7 @@ export function ProjectsApp({ tab, tag }: AppProps) {
             ↑ Folders
           </button>
 
-          <div className="min-w-[180px] flex-1">
+          <div className="min-w-0 w-full flex-1 sm:w-auto sm:min-w-[180px]">
             <label className="sr-only" htmlFor={`${uid}-addr`}>
               Current explorer path
             </label>
@@ -204,7 +204,7 @@ export function ProjectsApp({ tab, tag }: AppProps) {
           <input
             id={`${uid}-q`}
             type="search"
-            className="field min-w-[180px] flex-1"
+            className="field min-w-0 w-full flex-1 sm:w-auto sm:min-w-[180px]"
             placeholder="Search projects, repos, stack, attribution…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -215,8 +215,8 @@ export function ProjectsApp({ tab, tag }: AppProps) {
           </label>
           <select
             id={`${uid}-cat`}
-            className="field"
-            style={{ width: "auto", minWidth: 168 }}
+            className="field w-full sm:w-auto"
+            style={{ minWidth: 0 }}
             value={scope}
             onChange={(e) => navigate(e.target.value as ExplorerScope)}
           >
@@ -234,8 +234,8 @@ export function ProjectsApp({ tab, tag }: AppProps) {
           </label>
           <select
             id={`${uid}-st`}
-            className="field"
-            style={{ width: "auto", minWidth: 136 }}
+            className="field w-full sm:w-auto"
+            style={{ minWidth: 0 }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "ALL" | Status)}
           >

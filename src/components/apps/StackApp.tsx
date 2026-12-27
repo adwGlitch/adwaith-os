@@ -252,7 +252,7 @@ export function StackApp() {
                       <span aria-hidden="true" className="text-[var(--c-ink-2)]">
                         {i === b.leaves.length - 1 ? " └──" : " ├──"}
                       </span>
-                      <span className="min-w-[140px] font-semibold">{l.name}</span>
+                      <span className="min-w-0 font-semibold sm:min-w-[140px]">{l.name}</span>
                       {l.projects.map((s) =>
                         projectBySlug(s) ? (
                           <button key={s} type="button" className="pill cursor-pointer hover:bg-[#dce6f7]" data-kind="tag" onClick={() => open(`project:${s}`)}>

@@ -65,8 +65,8 @@
 
   --focus: #0e2554;
   --tb-h: 40px;
-  --m-top: 30px;
-  --m-bottom: 54px;
+  --m-top: calc(34px + env(safe-area-inset-top, 0px));
+  --m-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 @layer base {
@@ -297,8 +297,14 @@
     inset: var(--m-top) 0 var(--m-bottom) 0 !important;
     width: auto !important;
     height: auto !important;
-    box-shadow: none;
-    padding: 2px;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #0d1219;
+  }
+  .win--mobile .win-body {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* ---------- surfaces ---------- */
@@ -550,6 +556,7 @@
   .os-root {
     position: fixed;
     inset: 0;
+    height: 100dvh;
     overflow: hidden;
     background: var(--c-desk);
     color: var(--c-ink);
@@ -1013,84 +1020,274 @@
 .m-status {
   display: none;
 }
+.m-dock-tiny {
+  display: none;
+}
 
-/* Phone: the desktop becomes an app launcher, windows become full-screen panels,
-   and the taskbar becomes a bottom bar. */
+/* Desktop taskbar height driven by data attribute so mobile media query always wins */
+@media (min-width: 768px) {
+  html[data-taskbar-size="compact"] {
+    --tb-h: 34px;
+  }
+  html[data-taskbar-size="normal"] {
+    --tb-h: 40px;
+  }
+  html[data-taskbar-size="large"] {
+    --tb-h: 48px;
+  }
+}
+
+/* Touch optimization shared on touch/narrow viewports */
 @media (max-width: 767px) {
   :root {
-    --tb-h: 54px;
+    --tb-h: var(--m-bottom);
+  }
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
   .m-status {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto 0;
-    z-index: 2;
+    z-index: 300;
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: var(--m-top);
-    padding: 0 12px;
-    font-family: var(--font-pixel);
-    font-size: 14px;
-    color: #dbe6ff;
-    background: rgba(5, 8, 20, 0.55);
-    backdrop-filter: blur(2px);
+    padding: env(safe-area-inset-top, 0px) 14px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #eef2f8;
+    background: rgba(8, 12, 18, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
+  .m-status-brand {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #e2e8f0;
+  }
+  .m-status-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-status-battery {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-status-bat-shell {
+    position: relative;
+    display: inline-block;
+    width: 18px;
+    height: 9px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 1px;
+  }
+  .m-status-bat-shell::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 2px;
+    width: 2px;
+    height: 3.5px;
+    border-radius: 0 1px 1px 0;
+    background: #cbd5e1;
+  }
+  .m-status-bat-fill {
+    display: block;
+    height: 100%;
+    border-radius: 1px;
+  }
+  .m-status-bat-pct {
+    font-size: 10.5px;
+    color: #cbd5e1;
+  }
+
   .desk-icons {
-    inset: var(--m-top) 0 var(--tb-h) 0;
+    inset: var(--m-top) 0 var(--m-bottom) 0;
     display: grid;
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
-    grid-auto-rows: 112px;
+    grid-auto-rows: minmax(86px, auto);
     justify-items: center;
     align-content: start;
-    gap: 4px 2px;
-    padding: 14px 10px 24px;
+    gap: 8px 6px;
+    padding: 14px max(10px, env(safe-area-inset-left, 0px)) 20px max(10px, env(safe-area-inset-right, 0px));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .desk-icon {
     width: 100%;
-    max-width: 112px;
-    height: 108px;
+    max-width: 96px;
+    min-height: 82px;
+    height: auto;
+    padding: 6px 2px;
+    border-radius: 12px;
+    transition: transform 120ms ease, background 120ms ease;
   }
+  .desk-icon:active {
+    transform: scale(0.93);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .desk-icon-art {
+    width: 44px;
+    height: 44px;
+  }
+  .desk-icon-ext {
+    display: none;
+  }
+  .desk-icon-label {
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.25;
+    max-width: 100%;
+    padding: 2px 2px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Sleek dark-graphite smartphone bottom dock */
   .taskbar {
-    height: var(--tb-h);
-    padding: 6px;
-    gap: 6px;
+    height: var(--m-bottom);
+    padding: 4px max(8px, env(safe-area-inset-left, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    gap: 2px;
+    background: rgba(11, 15, 22, 0.94);
+    backdrop-filter: blur(14px);
+    box-shadow: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .task-btn {
-    flex: 0 0 auto;
-    max-width: 150px;
-    height: 38px;
+  .taskbar .tray {
+    height: auto;
+    margin-left: 0;
+    padding: 0;
+    gap: 0;
+    box-shadow: none;
+    font-family: var(--font-ui);
   }
+  .m-dock-btn {
+    position: relative;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 4px 5px !important;
+    border-radius: 10px;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #e2e8f0 !important;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  .m-dock-btn:active {
+    transform: scale(0.92);
+    background: rgba(74, 222, 128, 0.16) !important;
+  }
+  .m-dock-label {
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1;
+    color: #cbd5e1;
+  }
+  .m-dock-tiny {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1;
+    color: #cbd5e1;
+  }
+  .m-dock-badge {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--os-accent, #4ade80);
+    color: #05080d;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+
   .btn,
-  .task-btn,
-  .win-ctl {
-    min-height: 38px;
-  }
-  .win-ctl {
-    width: 34px;
-    height: 28px;
+  .task-btn {
+    min-height: 42px;
   }
   .win-title {
+    height: 44px;
+    padding: 0 6px 0 12px;
+    font-size: 14px;
+    gap: 8px;
+    background: linear-gradient(90deg, #0d1524 0%, #142238 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .win-ctls {
+    gap: 4px;
+  }
+  .win-ctl {
+    width: 44px;
     height: 36px;
-    font-size: 15px;
+    min-height: 36px;
+    border-radius: 6px;
   }
   .start-menu {
     left: 0;
     right: 0;
-    bottom: var(--tb-h);
+    bottom: var(--m-bottom);
     width: auto;
     max-width: none;
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+    background: var(--c-face);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+  }
+  .start-banner {
+    display: none;
+  }
+  .start-list {
+    width: 100%;
+    max-height: calc(100dvh - var(--m-top) - var(--m-bottom) - 18px) !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .start-fly {
-    left: 0;
-    right: 0;
-    bottom: 100%;
+    position: static;
     width: auto;
+    margin: 4px 0;
+    box-shadow: none;
+    border-left: 2px solid var(--os-accent, #4ade80);
+    padding-left: 6px;
   }
   .start-item {
-    padding: 10px 10px 10px 8px;
+    min-height: 44px;
+    padding: 10px 12px;
   }
   .toast-stack {
     top: calc(var(--m-top) + 8px);
@@ -1099,9 +1296,156 @@
     left: 8px;
     width: auto;
   }
-  .tray {
-    padding: 0 6px;
+
+  /* Mobile App Switcher Sheet */
+  .m-switcher-scrim {
+    position: fixed;
+    inset: 0 0 var(--m-bottom) 0;
+    z-index: 10005;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(5, 8, 14, 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .m-switcher-sheet {
+    width: 100%;
+    max-height: calc(100dvh - var(--m-top) - var(--m-bottom) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    background: #101620;
+    color: #eef2f8;
+    border-top: 1px solid rgba(125, 211, 166, 0.3);
+    border-radius: 16px 16px 0 0;
+    animation: rise 0.16s ease-out both;
+  }
+  .m-switcher-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .m-switcher-title {
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .m-switcher-count {
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.18);
+    color: var(--os-accent, #4ade80);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .m-switcher-action {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #2b384b;
+    background: #17202e;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .m-switcher-empty {
+    margin: 12px 0;
+    font-size: 13px;
+    color: #94a3b8;
+    text-align: center;
+  }
+  .m-switcher-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .m-switcher-card {
+    position: relative;
+    display: flex;
+    border-radius: 12px;
+    background: #161f2d;
+    border: 1px solid #29364a;
+    overflow: hidden;
+  }
+  .m-switcher-card[data-active="true"] {
+    border-color: var(--os-accent, #4ade80);
+    background: rgba(74, 222, 128, 0.1);
+  }
+  .m-switcher-card-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 4px;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: #f1f5f9;
+    text-align: left;
+  }
+  .m-switcher-card-title {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .m-switcher-card-state {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .m-switcher-card-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 0;
+    background: rgba(0, 0, 0, 0.25);
+    color: #cbd5e1;
+    font-size: 18px;
+    line-height: 1;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 767px) {
+  .desk-icons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 6px;
+    padding: 16px 12px 20px;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 767px) {
+  .desk-icons {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Safe-area padding for PowerOff, Boot, and Lock screens on notched phones */
+.power-off-screen,
+.boot-screen {
+  padding-top: max(16px, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+}
+
+@media (max-height: 480px) {
+  .power-off-screen {
+    gap: 8px;
+  }
+  .power-btn {
+    width: 74px !important;
+    height: 74px !important;
+  }
+  .power-off-screen > div {
+    gap: 10px !important;
   }
 }
 

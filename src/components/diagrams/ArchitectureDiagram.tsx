@@ -27,7 +27,7 @@ export function ArchitectureDiagram({ rows, label }: { rows: string[][]; label: 
                 return (
                   <div
                     key={n}
-                    className="bevel-out min-w-[150px] max-w-[300px] flex-1 px-3 py-2 text-center"
+                    className="bevel-out w-full max-w-[300px] flex-1 px-3 py-2 text-center sm:w-auto sm:min-w-[150px]"
                     style={{ flexBasis: row.length === 1 ? "min(100%, 420px)" : 0, flexGrow: row.length === 1 ? 0 : 1 }}
                   >
                     <p className="m-0 font-[family-name:var(--font-pixel)] text-[14.5px] leading-tight text-[var(--c-ink)]">{title}</p>

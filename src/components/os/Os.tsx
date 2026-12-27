@@ -9,7 +9,7 @@ import { useKonami } from "@/lib/konami";
 import { playSound } from "@/lib/sound";
 import { osName } from "@/lib/site";
 import { INITIAL_POWER_PHASE, powerReducer } from "@/lib/power/state-machine";
-import { featuredProjects, visibleProjects } from "@/data/projects";
+import { visibleProjects } from "@/data/projects";
 import { WindowManagerProvider, useActiveId, useWm, useWmState } from "./WindowManager";
 import { SiteStatsProvider } from "./SiteContext";
 import { DialogHost, useDialog } from "./DialogHost";
@@ -23,6 +23,7 @@ import { NotificationToast, type DesktopNotification } from "./NotificationToast
 import { RunDialog } from "./RunDialog";
 import { SettingsSync } from "./SettingsSync";
 import { LockScreen } from "./LockScreen";
+import { MobileStatusBar } from "./MobileStatusBar";
 import { Bsod, EFFECT_EVENT, MatrixRain, type EffectName } from "./Effects";
 
 interface OsProps {
@@ -343,12 +344,7 @@ function OsShell({ initialTarget }: { initialTarget?: string }) {
             onRestart={requestRestart}
             onShutdown={requestShutdown}
           />
-          <div className="m-status" aria-hidden="true">
-            <span>
-              ADWAITH<span style={{ color: "#7dd3a6" }}>.OS</span>
-            </span>
-            <span>{featuredProjects.length} featured · @adwGlitch</span>
-          </div>
+          <MobileStatusBar />
           <WindowLayer />
           <Taskbar
             startOpen={startOpen}

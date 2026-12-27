@@ -76,7 +76,7 @@ export function TicTacToeApp() {
         {result.winner === "draw" ? "It's a Draw!" : result.winner ? `${result.winner} Wins!` : `${turn}'s Turn`}
       </div>
 
-      <div className="grid grid-cols-3 gap-2" style={{ width: 252 }}>
+      <div className="grid w-full max-w-[264px] grid-cols-3 gap-2">
         {board.map((v, i) => {
           const winCell = result.line?.includes(i);
           return (
@@ -86,8 +86,8 @@ export function TicTacToeApp() {
               onClick={() => playAt(i)}
               aria-label={`Cell ${i + 1}${v ? ` ${v}` : ""}`}
               style={{
-                width: 78,
-                height: 78,
+                aspectRatio: "1",
+                width: "100%",
                 borderRadius: 8,
                 background: winCell ? "#14532d" : "#141b25",
                 border: winCell ? "2px solid #4ade80" : "1px solid #2c384b",

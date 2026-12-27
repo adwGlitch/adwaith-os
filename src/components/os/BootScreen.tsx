@@ -271,6 +271,8 @@ export function BootScreen({ phase, projectCount, onAdvance }: BootScreenProps) 
               padding: "12px 14px",
               background: "rgba(9, 16, 28, 0.72)",
               border: "1px solid #243852",
+              overflowX: "auto",
+              overflowWrap: "anywhere",
             }}
           >
             {postLines.slice(0, shownPost).map((l, i) => (

@@ -166,7 +166,7 @@ export function NotesApp() {
 
   return (
     <div className="flex h-full min-h-0 flex-col md:flex-row" style={{ background: "#0d1219", color: "#e5ecf5" }}>
-      <aside className="flex shrink-0 flex-col gap-2 p-2.5 md:w-[220px]" style={{ background: "#0a0e14", borderRight: "1px solid #1f2836" }}>
+      <aside className="flex max-h-[180px] shrink-0 flex-col gap-2 overflow-y-auto p-2.5 md:max-h-none md:w-[220px]" style={{ background: "#0a0e14", borderRight: "1px solid #1f2836", borderBottom: "1px solid #1f2836" }}>
         <div className="flex items-center justify-between gap-2">
           <strong style={{ fontFamily: "var(--font-pixel)", fontSize: 15 }}>NOTES.exe</strong>
           <button type="button" className="btn btn-sm btn-primary" onClick={() => void createNote()}>+ New</button>
@@ -213,7 +213,7 @@ export function NotesApp() {
                 value={active.title}
                 onChange={(e) => updateActive({ title: e.target.value })}
                 aria-label="Note title"
-                className="min-w-[160px] flex-1 rounded px-2 py-1 text-[15px] font-semibold"
+                className="w-full min-w-0 flex-1 rounded px-2 py-1 text-[15px] font-semibold sm:w-auto"
                 style={{ background: "#141b25", color: "#f8fafc", border: "1px solid #2c384b" }}
               />
               <button type="button" className="btn btn-sm" onClick={() => updateActive({ pinned: !active.pinned })}>

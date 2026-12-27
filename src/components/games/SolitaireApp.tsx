@@ -54,10 +54,10 @@ function CardView({
         display: "flex",
         alignItems: compact ? "center" : "flex-start",
         justifyContent: "space-between",
-        padding: compact ? "2px 6px" : "6px 7px",
+        padding: compact ? "2px 3px" : "4px 4px",
         fontFamily: "var(--font-mono)",
         fontWeight: 700,
-        fontSize: compact ? 12 : 14,
+        fontSize: compact ? 11 : 12,
         cursor: "pointer",
       }}
     >
@@ -161,7 +161,7 @@ export function SolitaireApp() {
       )}
 
       {/* Top row: Stock, Waste, Foundations */}
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() => apply(drawFromStock(game))}
@@ -220,7 +220,7 @@ export function SolitaireApp() {
       </div>
 
       {/* Tableau */}
-      <div className="scroll-retro grid flex-1 grid-cols-7 gap-2 overflow-y-auto pt-1">
+      <div className="scroll-retro grid flex-1 grid-cols-7 gap-1 overflow-y-auto pt-1 sm:gap-2">
         {game.tableau.map((col, ci) => (
           <div key={ci} className="flex flex-col gap-1">
             {col.length === 0 ? (

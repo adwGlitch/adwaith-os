@@ -3,12 +3,6 @@
 import { useEffect } from "react";
 import { useSettings } from "@/lib/settings/store";
 
-const TASKBAR_HEIGHT: Record<"compact" | "normal" | "large", string> = {
-  compact: "34px",
-  normal: "40px",
-  large: "48px",
-};
-
 /**
  * Synchronizes centralized OS settings onto `document.documentElement` CSS tokens
  * and data attributes so every open window & component updates instantaneously.
@@ -34,8 +28,8 @@ export function SettingsSync() {
     root.style.setProperty("--os-ui-scale", String(s.uiScale));
     root.style.setProperty("--os-win-opacity", String(s.windowTransparency));
     root.style.setProperty("--os-win-blur", s.windowBlur ? "blur(8px)" : "none");
-    root.style.setProperty("--tb-h", TASKBAR_HEIGHT[s.taskbarSize]);
 
+    root.dataset.taskbarSize = s.taskbarSize;
     root.dataset.taskbarPos = s.taskbarPosition;
     root.dataset.taskbarAutohide = s.taskbarAutoHide ? "on" : "off";
     root.dataset.highContrast = s.highContrast ? "on" : "off";
