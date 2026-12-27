@@ -1,6 +1,7 @@
 "use client";
 
 import { idbDelete, idbGet, idbGetAll, idbPut, STORES } from "@/lib/storage/idb";
+import { buildWorkspaceNodes } from "./seed-workspace";
 
 export type VfsKind = "folder" | "file";
 
@@ -96,6 +97,12 @@ export async function ensureVfsInitialized(): Promise<void> {
       updatedAt: now,
       textContent: welcome,
     });
+  }
+
+  for (const node of buildWorkspaceNodes(now)) {
+    if (!byId.has(node.id)) {
+      await idbPut<VfsNode>(STORES.vfs, node);
+    }
   }
 }
 
