@@ -29,17 +29,14 @@ export const profile = {
    * When null, ADWAITH.OS cleanly renders the pixel monogram fallback ("AK").
    */
   photo: null as null | { src: string; alt: string },
-  /**
-   * Verified email address, or null until verified.
-   * Never expose unverified personal addresses or phone numbers.
-   */
-  email: null as string | null,
-  emailPlaceholder: "contact@adwaith-krishna.example (placeholder until verified)",
+  /** Contact email explicitly supplied by the owner. */
+  email: "adwaithadwaith2016@gmail.com",
+  emailPlaceholder: "adwaithadwaith2016@gmail.com",
   github: {
     user: "adwGlitch",
     url: "https://github.com/adwGlitch",
   },
-  linkedin: "https://www.linkedin.com/",
+  linkedin: "https://www.linkedin.com/in/adwaith-krishna-s/",
   interests: [
     "Embedded Systems & IoT",
     "AI & Machine Learning",
@@ -144,5 +141,5 @@ export const workflow: ReadonlyArray<{ step: string; text: string; evidence?: st
     text: "Refine hardware ergonomics, latency, and interface clarity based on real constraints.",
   },
 ];
-
+ 
 export type Profile = typeof profile;
