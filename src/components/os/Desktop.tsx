@@ -253,6 +253,22 @@ export function Desktop({ onNotify, onOpenRun, onRestart, onShutdown }: DesktopP
             playSound("click");
           },
         },
+        {
+          id: "ctx-personalize",
+          label: "Personalize…",
+          separatorBefore: true,
+          onSelect: () => open("settings", { tab: "personalization" }),
+        },
+        {
+          id: "ctx-change-wp",
+          label: "Change Wallpaper…",
+          onSelect: () => open("settings", { tab: "personalization" }),
+        },
+        {
+          id: "ctx-display",
+          label: "Display Settings…",
+          onSelect: () => open("settings", { tab: "display" }),
+        },
         ...wpItems,
         {
           id: "ctx-crt",

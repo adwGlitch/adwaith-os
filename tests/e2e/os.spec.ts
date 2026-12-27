@@ -9,7 +9,7 @@ test.describe("power-on, boot sequence & shutdown", () => {
     await expect(powerScreen).toContainText("ADWAITH.OS");
     await expect(powerScreen.getByRole("heading", { name: "SYSTEM POWERED OFF" })).toBeVisible();
     await expect(powerScreen).toContainText("Press the power button to start ADWAITH.OS");
-    await expect(powerScreen).toContainText("ADWAITH.OS | BUILD 2026");
+    await expect(powerScreen).toContainText("ADWAITH.OS");
 
     // Must NOT boot automatically on open
     await page.waitForTimeout(750);

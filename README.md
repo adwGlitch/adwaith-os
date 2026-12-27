@@ -1,138 +1,141 @@
 # ADWAITH.OS
 
-**An interactive desktop-inspired personal operating system and portfolio.**
+**A personal operating system. A portfolio reimagined.**
 
-*Not just a portfolio. An operating system built around me.*
+A browser-based desktop environment that transforms a traditional developer portfolio into an interactive operating system experience — engineered for **Adwaith Krishna S** (B.Tech ECE, College of Engineering Kidangoor).
 
-Built for **Adwaith Krishna S** — B.Tech Electronics & Communication Engineering student at College of Engineering Kidangoor, focusing on AI & Machine Learning, Embedded Systems & IoT, Robotics, and Signal Processing.
+![License: MIT](https://img.shields.io/badge/License-MIT-1e5c45.svg)
+![Next.js 16](https://img.shields.io/badge/Next.js-16.3.8-0e2554.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-1d467e.svg)
+![Status: M7 Review](https://img.shields.io/badge/Status-M7%20Review-4ade80.svg)
+
+![ADWAITH.OS Desktop](./docs/screenshots/adwaith-os-desktop.png)
+
+---
+
+## About ADWAITH.OS
+
+ADWAITH.OS replaces a static scrolling portfolio with a responsive, local-first desktop OS simulation. Visitors power on the machine, watch a simulated BIOS/POST boot sequence, explore real projects inside draggable/snappable windows, browse an organized IndexedDB personal workspace, customize the theme and wallpapers, and play six classic PC games — all inside the browser with zero required accounts or cloud backend.
 
 > Built upon the open-source MIT architecture of [dhiraj-os](https://github.com/uppadadhiraj/dhiraj-os) (original copyright preserved in [`LICENSE`](./LICENSE)), re-architected, re-branded, and expanded into ADWAITH.OS.
 
 ---
 
-## Screenshots
+## Feature Showcase
 
-- *Screenshots placeholder:* Powered-Off Screen & BIOS/POST Boot Sequence
-- *Screenshots placeholder:* Desktop Shell, Window Manager & Start Menu
-- *Screenshots placeholder:* `SETTINGS.exe` & Wallpaper Studio
-- *Screenshots placeholder:* `FILE.exe`, `NOTES.exe`, `CALCULATOR.exe` & `CALENDAR.exe`
-- *Screenshots placeholder:* `GAMES.exe` (Solitaire, Minesweeper, Chess, Snake, Tic-Tac-Toe, 2048)
+### 1. Power-On & BIOS-Inspired Boot Experience
+Visitors start on a dark graphite **`SYSTEM POWERED OFF`** screen and manually press the green power button to trigger the deterministic state machine: `POWERED_OFF → POWERING_ON → POST → KERNEL_LOADING → DESKTOP_STARTING → RUNNING → SHUTTING_DOWN`. Refreshing the browser returns cleanly to standby; in-app navigation keeps the desktop running.
 
----
+![ADWAITH.OS Powered-Off Screen](./docs/screenshots/adwaith-os-boot.png)
 
-## Feature Overview
+### 2. Desktop Shell, Window Manager, Start Menu & Taskbar
+- Draggable, grid-snapped desktop icons with customizable sizes (`sm` / `md` / `lg`), **New Folder** / **New Shortcut**, and right-click context menu (**Personalize…**, **Change Wallpaper…**, **Display Settings…**).
+- Centralized window manager supporting drag, resize, minimize, maximize, restore, left/right edge split snapping, top-edge maximize, and `Alt+Tab` cycling.
+- Start Menu with live search across all apps and projects, pinned quick launch, recently used apps, recommended featured projects, and expandable **All Apps** view.
+- Taskbar with **Quick Settings**, **Notification Center**, search (`Ctrl+K`), sound toggle, clock/date, and **Lock** screen overlay.
 
-### Power-On & Boot Experience
-- **Manual Power-Off Entry (`SYSTEM POWERED OFF`)** — does not auto-boot on open; explicit browser refresh returns to standby while in-app navigation keeps the OS running.
-- **Deterministic Power State Machine** — `POWERED_OFF → POWERING_ON → POST → KERNEL_LOADING → DESKTOP_STARTING → RUNNING` (+ `SHUTTING_DOWN`).
-- **Simulated BIOS / POST, Kernel & Welcome Splash**, optional synthesized WebAudio startup sound (muted by default), keyboard skip, and `prefers-reduced-motion` support.
-- **Lock Screen** — Start Menu convenience overlay displaying live time, date, and active wallpaper.
+### 3. `SETTINGS.exe` & Wallpaper Studio
+10-category personalization suite covering **System**, **Personalization**, **Display**, **Sound**, **Notifications**, **Applications**, **Storage**, **Privacy**, **Accessibility**, and **About** — with Dark/Light/System themes, accent presets + custom picker, live CSS tokens (`IBM Plex Sans` UI typography), and IndexedDB `Blob` custom wallpaper uploads (`PNG` / `JPG` / `WebP` / `GIF`, max 8 MB).
 
-### Desktop Shell & Window Manager (M1)
-- Drag-and-drop desktop icon positioning snapped to a persistent grid, icon size options (`sm` / `md` / `lg`), New Folder / New Shortcut actions, and right-click context menus.
-- Centralized window manager supporting drag, resize, minimize, maximize, restore, focus/z-index, left/right edge split snapping, top-edge drag-to-maximize, and `Alt+Tab` window cycling.
-- Taskbar with Start button, Search/Run (`Ctrl+K`), quick launch, running window buttons, **Quick Settings** popover, **Notification Center** popover, sound toggle, and clock/date.
-- Start Menu with live search across installed apps and projects, pinned row, recently used apps, and recommended featured projects.
+![ADWAITH.OS Settings & Wallpaper Studio](./docs/screenshots/adwaith-os-settings.png)
 
-### Settings & Personalization Engine (M2)
-- 10-category **`SETTINGS.exe`** (`/settings`): System, Personalization, Display, Sound, Notifications, Applications, Storage, Privacy, Accessibility, and About.
-- **Wallpaper Studio** — 4 built-in SVG wallpapers plus custom image uploads stored as binary `Blob`s in IndexedDB (PNG/JPG/WebP/GIF, max 8 MB), fit modes (`fill` / `fit` / `stretch` / `center`), collections, and optional slideshow.
-- **Theme Engine** — Dark / Light / System themes, accent presets + custom picker, transparency, blur, corner radius, scaling, high-contrast mode, strong focus rings, and reduced motion synchronized live across all windows.
+### 4. `FILE.exe` & Personal Digital Workspace
+IndexedDB-backed virtual filesystem (`adwaithos-db`) containing **44 Markdown documents across 15 structured folders** inside `/Documents` (`01_Profile` through `10_Resources`), seeded non-destructively with a safe v1→v2 upgrade that never overwrites user edits.
 
-### Core Applications & OS Services (M3)
-- **`FILE.exe` (`/files`)** — IndexedDB virtual filesystem (`/Desktop`, `/Documents`, `/Downloads`, `/Pictures`, `/Projects`, `/Games`) with folder/file CRUD, browser file import, rename, copy, cut, paste, recursive delete, search, sorting, grid/list views, image preview, inline text editor, and download.
-- **`NOTES.exe` (`/notes`)** — IndexedDB notes with debounced autosave, formatting toolbar, search, pin, duplicate, delete, and safe React Markdown preview (zero `dangerouslySetInnerHTML`).
-- **`TERMINAL.exe` (`/terminal`)** — Simulated shell with safe command allowlist, history, Tab completion, and app launching.
-- **`CALCULATOR.exe` (`/calculator`)** — Standard & scientific modes (`deg`/`rad`) with a safe recursive-descent parser (zero `eval` / `Function`).
-- **`CALENDAR.exe` (`/calendar`)** — Month view with color-coded all-day/timed events, search, and `localStorage` persistence.
-- **`TASKMGR.exe` (`/task-manager`)** — Live window manager controls (`Ctrl+Shift+Esc`) with clearly labeled simulated CPU/RAM estimates.
+![ADWAITH.OS File Explorer](./docs/screenshots/adwaith-os-files.png)
 
-### Classic Games Center (M4)
-- **`GAMES.exe` (`/games`)** — Library launcher with search, categories, favorites, rules drawer, and IndexedDB-backed stats.
-- **`SOLITAIRE.exe`**, **`MINESWEEPER.exe`**, **`CHESS.exe`** (2-player via `chess.js`), **`CHIP_SNAKE.exe`**, **`TICTACTOE.exe`** (2P + minimax AI), and **`2048.exe`**.
+### 5. Core Applications & OS Services
+- **`NOTES.exe`** (`/notes`) — IndexedDB notes with debounced autosave, formatting toolbar, search, pin, duplicate, delete, and safe React Markdown preview.
+- **`CALCULATOR.exe`** (`/calculator`) — Standard & scientific modes (`deg`/`rad`) powered by a safe recursive-descent expression parser (zero `eval`).
+- **`CALENDAR.exe`** (`/calendar`) — Month view with color-coded all-day/timed events, search, and `localStorage` persistence.
+- **`TASKMGR.exe`** (`/task-manager`) — Window controls (`Ctrl+Shift+Esc`) with clearly labeled simulated CPU/RAM estimates.
+- **`TERMINAL.exe`** (`/terminal`) — Simulated shell with safe command allowlist, history, Tab completion, and app launching.
+- **`PROJECTS.exe`** (`/projects`) — Verified `@adwGlitch` project hub with 49+ static project windows and local personal workspace notes.
 
-### Project Hub, Session & Data Safety (M5)
-- **`PROJECTS.exe`** & 49+ static `/projects/[slug]` windows preserving verified `@adwGlitch` GitHub repository metadata, plus local-only personal workspace notes.
-- **Session Manager** — save/restore/clear open window layout with optional auto-restore on startup.
-- **Backup & Restore (`adwaith-os-backup` v1)** — versioned JSON export/import including Base64-serialized custom wallpapers, unique-ID & format validation, Base64 verification, and **Merge** / **Replace** restore modes.
-- **Data Integrity Scanner** — non-destructive check for orphaned VFS items, missing custom wallpapers, and invalid session entries.
+### 6. `GAMES.exe` — Classic Games Center
+Six playable games backed by the shared IndexedDB `games` store:
+- **`SOLITAIRE.exe`** — Klondike (draw-1 / draw-3, undo, timer, score)
+- **`MINESWEEPER.exe`** — Beginner (`9×9`), Intermediate (`16×16`), Expert (`30×16`), first-click safety, flag mode
+- **`CHESS.exe`** — Two-player local chess powered by `chess.js`
+- **`CHIP_SNAKE.exe`** — Classic grid Snake with Arrow/WASD/touch controls
+- **`TICTACTOE.exe`** — 2-Player or optimal minimax Computer AI
+- **`2048.exe`** — 4×4 tile-merging puzzle with undo & touch swipe support
+
+### 7. Session Management, Backup & Restore
+- Save/restore/clear open window sessions with optional auto-restore on startup.
+- Versioned **`adwaith-os-backup` v1** JSON export/import (including Base64-serialized custom wallpapers), unique-ID & Base64 integrity checks, and **Merge** / **Replace** modes.
+- Non-destructive data integrity scanner inside `SETTINGS.exe → Storage`.
 
 ---
 
 ## Technology Stack
 
-Based on `package.json`:
-
 - **Framework:** Next.js `16.3.8` (App Router, Turbopack)
 - **UI:** React `19.2.8`, Tailwind CSS `^4`
 - **Language:** TypeScript `^5`
-- **Chess Engine:** `chess.js`
-- **Audio:** Synthesized Web Audio API (zero external audio files)
+- **Storage:** IndexedDB (`adwaithos-db` v1), `localStorage`, `sessionStorage`
+- **Chess Rules:** `chess.js`
+- **Audio:** Synthesized Web Audio API (no external audio files)
 - **Testing:** Vitest `^5.0.3`, Playwright `^1.63.0`, `@axe-core/playwright`
-- **Linting:** ESLint `^9` (`eslint-config-next`)
 
 ---
 
 ## Getting Started
 
 ```bash
+git clone https://github.com/adwGlitch/adwaith-os.git
+cd adwaith-os
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The OS opens on the **SYSTEM POWERED OFF** screen — click the green power button to boot.
+Open `http://localhost:3000`. The app starts on the **SYSTEM POWERED OFF** screen — click the green power button to boot ADWAITH.OS.
 
-### Verification & Build
+### Verification
 
 ```bash
-npm run lint          # ESLint
+npm run lint          # ESLint (0 errors)
 npm run typecheck     # next typegen && tsc --noEmit
-npm run test          # Vitest unit tests (10 files, 71 tests)
+npm run test          # Vitest (11 test files, 74 tests)
 npm run contrast      # WCAG palette contrast check
-npm run build         # Next.js production build (85 static routes)
-npm run test:e2e      # Playwright E2E suite (optional)
+npm run build         # Next.js production build (84 static routes)
 ```
 
 *(On Windows PowerShell with restricted script execution policies, use `npm.cmd`.)*
 
 ---
 
-## Architecture & Project Structure
+## Project Structure
 
 ```text
 src/
-├── app/              # Next.js App Router pages, deep links, SEO, print view
+├── app/              # Next.js App Router pages, deep links, SEO & print résumé
 ├── components/
 │   ├── os/           # Desktop, Taskbar, StartMenu, WindowManager, Boot/PowerOff, LockScreen, SettingsSync
 │   ├── apps/         # Portfolio apps + Settings, Files, Notes, Calculator, Calendar, TaskManager
 │   └── games/        # GamesCenter + Solitaire, Minesweeper, Chess, TicTacToe, Game2048
-├── data/             # Verified profile, projects, skills, journey, GitHub snapshot
+├── data/             # Verified profile, projects, skills, journey & GitHub snapshot
 └── lib/
     ├── power/        # Power lifecycle state machine
     ├── wm/           # Window manager reducer & types
     ├── settings/     # Centralized settings store & Wallpaper Studio
-    ├── storage/      # Shared IndexedDB wrapper (`adwaithos-db` v1), backup & integrity
-    ├── vfs/          # Virtual filesystem service
+    ├── storage/      # IndexedDB wrapper, backup/restore & integrity scanner
+    ├── vfs/          # Virtual filesystem & non-destructive personal workspace seeder
     ├── session/      # Session persistence & validation
-    ├── calculator/   # Safe recursive-descent expression evaluator
+    ├── calculator/   # Safe recursive-descent expression parser
     ├── games/        # Game registry, IndexedDB store & pure game engines
     └── terminal/     # Safe command parser & allowlist
 ```
 
 ---
 
-## Privacy & Local-First Approach
+## Privacy & Limitations
 
-ADWAITH.OS stores user data strictly inside the browser (`localStorage`, `sessionStorage`, and `IndexedDB`). There is no mandatory account, backend, cloud sync, or analytics tracking.
+- **Local-first storage:** All user preferences, files, notes, events, game scores, and custom wallpapers remain strictly inside your browser. No account or cloud sync is required.
+- **Simulation boundaries:** ADWAITH.OS does not access your host filesystem, shell, or hardware. `TASKMGR.exe` CPU/RAM values are deterministic simulated estimates.
+- **Lock Screen:** A client-side convenience overlay, not strong authentication or a security boundary.
+- **Backup scope:** JSON backups serialize custom wallpaper `Blob`s as Base64; raw non-text `Blob`s imported into `FILE.exe` are omitted from JSON exports.
 
-## Known Limitations
+## Credits & License
 
-- Browser-based OS simulation: no host filesystem, shell, or hardware access.
-- `TASKMGR.exe` CPU/RAM numbers are deterministic simulated estimates.
-- Lock Screen is a client-side convenience overlay, not authentication.
-- Full JSON backup omits raw non-text `Blob` contents of imported VFS files (custom wallpaper `Blob`s are Base64-serialized).
-- See [`RELEASE_REPORT.md`](./RELEASE_REPORT.md) for the complete QA & release readiness breakdown.
-
-## License
-
-MIT — see [`LICENSE`](./LICENSE) (existing repository license preserved).
+MIT — see [`LICENSE`](./LICENSE). Built upon the open-source MIT architecture of [dhiraj-os](https://github.com/uppadadhiraj/dhiraj-os) (original copyright © 2026 Venkata Dhiraj Reddy Uppada preserved per MIT terms).

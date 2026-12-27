@@ -1,6 +1,7 @@
 "use client";
 
 import { idbDelete, idbGet, idbGetAll, idbPut, STORES } from "@/lib/storage/idb";
+import { buildWorkspaceNodes, V1_UPGRADABLE_CONTENT } from "./seed-workspace";
 
 export type VfsKind = "folder" | "file";
 
@@ -96,6 +97,24 @@ export async function ensureVfsInitialized(): Promise<void> {
       updatedAt: now,
       textContent: welcome,
     });
+  }
+
+  const byIdMap = new Map(existing.map((n) => [n.id, n]));
+  for (const node of buildWorkspaceNodes(now)) {
+    const prev = byIdMap.get(node.id);
+    if (!prev) {
+      await idbPut<VfsNode>(STORES.vfs, node);
+    } else {
+      const legacyContent = V1_UPGRADABLE_CONTENT[node.id];
+      if (legacyContent !== undefined && prev.textContent === legacyContent) {
+        await idbPut<VfsNode>(STORES.vfs, {
+          ...prev,
+          textContent: node.textContent,
+          size: node.size,
+          updatedAt: now,
+        });
+      }
+    }
   }
 }
 
